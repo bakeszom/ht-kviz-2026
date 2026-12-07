@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#070b18">
+<title>H&T Karácsonyi Kvíz 2026</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  body { overscroll-behavior: none; }
+  #app { position: relative; z-index: 1; min-height: 100dvh; max-width: 560px; margin: 0 auto; padding: max(16px, env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; }
+  .center { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 18px; text-align: center; }
+  .logo { font-size: 54px; line-height: .95; text-shadow: 0 4px 0 #8f1a1a, 0 10px 40px rgba(226,59,59,.45); }
+  .logo small { display: block; font-size: 22px; color: var(--gold); text-shadow: none; letter-spacing: .25em; margin-top: 8px; }
+  .tree { font-size: 64px; filter: drop-shadow(0 6px 20px rgba(47,191,113,.5)); animation: bob 3s ease-in-out infinite; }
+  @keyframes bob { 50% { transform: translateY(-8px) rotate(-3deg); } }
+  .hint { font-size: 15px; color: var(--muted); }
+  .names { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+  .names .pill.me { border-color: var(--gold); color: var(--gold); }
+  label.f { display: block; text-align: left; font-weight: 700; margin: 14px 0 6px; }
+  .rules { text-align: left; font-size: 14.5px; line-height: 1.5; }
+  .rules b { color: var(--gold); }
+  .rules ul { margin: 6px 0; padding-left: 18px; }
+
+  /* játék */
+  .top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+  .score { font-size: 30px; line-height: 1; }
+  .score small { font-family: Figtree; font-size: 12px; color: var(--muted); display: block; letter-spacing: .1em; text-transform: uppercase; }
+  .bars { display: grid; gap: 6px; margin-bottom: 14px; }
+  .bar { height: 14px; border-radius: 99px; background: rgba(255,255,255,.08); overflow: hidden; position: relative; }
+  .bar > i { position: absolute; inset: 0 auto 0 0; border-radius: 99px; background: linear-gradient(90deg, var(--green), var(--gold)); transition: width .2s linear, background .3s; }
+  .bar.time > i.low { background: linear-gradient(90deg, var(--red), #ff8f5a); }
+  .bar.prog { height: 6px; }
+  .bar.prog > i { background: rgba(255,255,255,.45); }
+  .barlbl { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); font-weight: 700; }
+  .qcard { padding: 22px 18px; }
+  .qmeta { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+  .qtext { font-size: 23px; font-weight: 800; line-height: 1.25; }
+  .tag-tipp { background: rgba(90,169,255,.18); border-color: rgba(90,169,255,.5); color: #bfe0ff; }
+  .tag-tudas { background: rgba(245,197,66,.15); border-color: rgba(245,197,66,.45); color: var(--gold2); }
+  .actions { display: grid; gap: 10px; margin-top: 16px; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .opts { display: grid; gap: 10px; margin-top: 14px; }
+  .opt { text-align: left; padding: 15px 16px; border-radius: 14px; background: rgba(255,255,255,.07); color: var(--text); font-weight: 700; font-size: 17px; border: 1.5px solid var(--line); }
+  .opt.bad { background: rgba(226,59,59,.18); border-color: var(--red); color: #ffb3b3; text-decoration: line-through; }
+  .opt.good { background: rgba(47,191,113,.22); border-color: var(--green); }
+  .dbl { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 14px; border-radius: 14px; border: 1.5px dashed rgba(245,197,66,.5); margin-top: 14px; font-weight: 700; }
+  .dbl.on { background: rgba(245,197,66,.18); border-style: solid; }
+  .switch { width: 54px; height: 32px; border-radius: 99px; background: rgba(255,255,255,.15); position: relative; flex: none; transition: .2s; }
+  .switch::after { content: ""; position: absolute; top: 4px; left: 4px; width: 24px; height: 24px; border-radius: 50%; background: #fff; transition: .2s; }
+  .dbl.on .switch { background: var(--gold); } .dbl.on .switch::after { left: 26px; }
+  .feedback { min-height: 26px; font-weight: 800; margin-top: 10px; text-align: center; }
+  .feedback.bad { color: #ff8c8c; } .feedback.good { color: #7cf0b1; }
+  .result { font-size: 64px; }
+  .streak { color: #ff9b3d; font-weight: 900; }
+  .overlay { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; background: rgba(7,11,24,.82); backdrop-filter: blur(6px); text-align: center; }
+  .overlay .big { font-size: 140px; line-height: 1; color: var(--gold); text-shadow: 0 8px 40px rgba(245,197,66,.6); }
+  .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .stats .card { padding: 14px; } .stats b { font-size: 28px; display: block; }
+  .unit { position: absolute; right: 16px; top: 50%; transform: translateY(-50%); color: var(--muted); font-weight: 700; pointer-events: none; }
+</style>
+</head>
+<body>
+<canvas class="snow" id="snow"></canvas>
+<div id="app"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="questions.js"></script>
+<script src="common.js"></script>
+<script>
+snow(document.getElementById("snow"), 60);
+const $app = document.getElementById("app");
+const LS_ME = "htkviz26_me";
+let me = null, game = null, players = [], st = null, screen = "", lastExtra = null, tickTimer = null, lastTick = 0, busy = false, finishing = false;
+
+function stKey() { return "htkviz26_st_" + me.id; }
+function saveSt() { localStorage.setItem(stKey(), JSON.stringify(st)); }
+function loadSt() {
+  try { st = JSON.parse(localStorage.getItem(stKey())); } catch (e) { st = null; }
+  if (!st) st = { idx: 0, skipped: [], q: {}, streak: 0, bestStreak: 0, streakBonus: 0, doubleUsed: false, score: 0, firstCount: 0, finished: false };
+  QUESTIONS.forEach(q => { if (!st.q[q.id]) st.q[q.id] = { remaining: CFG.Q_TIME_MS, elapsed: 0, typed: [], opts: [], usedOptions: false, armed: false, doubled: false, done: false, points: 0 }; });
+}
+
+// ---------- belépés ----------
+async function boot() {
+  await syncClock();
+  try { me = JSON.parse(localStorage.getItem(LS_ME)); } catch (e) { me = null; }
+  if (me) {
+    const { data } = await sb.from("kviz_players").select("*").eq("id", me.id).maybeSingle();
+    if (!data) { localStorage.removeItem(LS_ME); me = null; } else { me = data; loadSt(); lastExtra = Number(me.extra_ms || 0); }
+  }
+  await poll();
+  setInterval(poll, CFG.POLL_MS);
+  setInterval(syncClock, 60000);
+  tickTimer = setInterval(tick, 100);
+}
+
+async function poll() {
+  try {
+    const [g, ps] = await Promise.all([loadGame(), loadPlayers()]);
+    game = g; players = ps.filter(p => !p.kicked);
+    if (me) {
+      const fresh = ps.find(p => p.id === me.id);
+      if (!fresh) { localStorage.removeItem(LS_ME); me = null; st = null; }
+      else {
+        if (lastExtra !== null && Number(fresh.extra_ms) > lastExtra) addExtra(Number(fresh.extra_ms) - lastExtra);
+        lastExtra = Number(fresh.extra_ms); me = { ...me, ...fresh, name: fresh.name };
+      }
+    }
+  } catch (e) { console.warn(e); }
+  route();
+}
+
+function addExtra(ms) {
+  if (!st) return;
+  const q = currentQ();
+  if (q && !st.q[q.id].done) st.q[q.id].remaining += ms;
+  saveSt(); toast(`+${Math.round(ms / 1000)} mp plusz időt kaptál ⏱️`);
+}
+
+function route() {
+  let next;
+  if (!me) next = "join";
+  else if (me.kicked) next = "kicked";
+  else if (!game || game.phase === "lobby") next = "lobby";
+  else if (game.phase === "ready") next = me.ready ? "waitready" : "ready";
+  else if (game.phase === "countdown" || game.phase === "running") {
+    if (game.start_at && now() < new Date(game.start_at).getTime()) next = "countdown";
+    else next = st && st.finished ? "done" : "play";
+  } else if (game.phase === "reveal") next = "reveal";
+  else next = "lobby";
+  if (next !== screen) { screen = next; render(); }
+  else if (["lobby", "waitready", "countdown", "done", "reveal"].includes(screen)) renderLight();
+}
+
+function render() {
+  hideOverlay();
+  ({ join: renderJoin, kicked: renderKicked, lobby: renderLobby, ready: renderReady, waitready: renderWaitReady,
+     countdown: renderCountdown, play: renderPlay, done: renderDone, reveal: renderReveal })[screen]();
+}
+function renderLight() {
+  if (screen === "lobby") updateLobbyNames();
+  if (screen === "waitready") renderWaitReady();
+  if (screen === "countdown") renderCountdown();
+  if (screen === "done") updateDone();
+}
+
+function renderJoin() {
+  $app.innerHTML = `<div class="center fadein">
+    <div class="tree">🎄</div>
+    <div class="logo display">H&T NAGY<br>KARÁCSONYI KVÍZ<small>2026</small></div>
+    <div class="card">
+      <label class="f" for="nm">Hogy hívnak?</label>
+      <input id="nm" maxlength="30" autocomplete="off" placeholder="pl. Dani">
+      <div class="actions"><button class="btn" id="go">Belépek 🎅</button></div>
+      <div class="feedback bad" id="err"></div>
+    </div></div>`;
+  const nm = document.getElementById("nm"); nm.focus();
+  const go = async () => {
+    const name = nm.value.trim().replace(/\s+/g, " ");
+    if (!name) return;
+    if (players.some(p => p.name.toLowerCase() === name.toLowerCase())) { document.getElementById("err").textContent = "Ez a név már foglalt — írj mellé valamit!"; return; }
+    document.getElementById("go").disabled = true;
+    const { data, error } = await sb.from("kviz_players").insert({ name }).select().single();
+    if (error) { document.getElementById("err").textContent = "Hiba, próbáld újra."; document.getElementById("go").disabled = false; return; }
+    me = data; localStorage.setItem(LS_ME, JSON.stringify({ id: me.id })); loadSt(); lastExtra = 0; screen = ""; await poll();
+  };
+  document.getElementById("go").onclick = go; nm.onkeydown = e => e.key === "Enter" && go();
+}
+
+function renderKicked() { $app.innerHTML = `<div class="center"><div class="result">🚪</div><h2>A játékmester kiléptetett.</h2><p class="muted">Ha tévedés, szólj Ádámnak.</p></div>`; }
+
+function betsForm() {
+  const b = me.bets || {};
+  const others = players.filter(p => p.id !== me.id);
+  const opt = (list, sel) => `<option value="">— válassz —</option>` + list.map(p => `<option value="${p.id}" ${sel === p.id ? "selected" : ""}>${esc(p.name)}</option>`).join("");
+  return `<div class="card" style="text-align:left">
+    <div class="display gold" style="font-size:26px">🎰 Titkos fogadás</div>
+    <div class="hint">Senki nem látja, mire tettél. A végén derül ki!</div>
+    <label class="f">Ki nyeri a kvízt? <span class="gold">+${RULES.betWinner}</span></label>
+    <select id="bw">${opt(players, b.winner)}</select>
+    <label class="f">Ki lesz az utolsó? <span class="gold">+${RULES.betLast}</span></label>
+    <select id="bl">${opt(others, b.last)}</select>
+    <label class="f">Hány pontja lesz a győztesnek? <span class="gold">+${RULES.betScore}</span> a legközelebbinek</label>
+    <input id="bs" inputmode="numeric" placeholder="pl. 2500" value="${b.score ?? ""}">
+    <div class="actions"><button class="btn" id="saveBets">${me.bets ? "Fogadás frissítése" : "Megteszem a tétet"}</button></div>
+    <div class="feedback good" id="betMsg">${me.bets ? "✓ A fogadásod rögzítve." : ""}</div>
+  </div>`;
+}
+function rulesCard() {
+  return `<div class="card rules"><div class="display gold" style="font-size:24px">📜 Szabályok</div>
+  <ul>
+    <li><b>30 kérdés</b>, kérdésenként <b>1 perc</b>. Mindenki a saját tempójában halad.</li>
+    <li><b>Tudáskérdés:</b> írd be a választ! Elsőre <b>${RULES.typed[0]}</b> + gyorsasági bónusz (max ${RULES.speedMax}), másodikra <b>${RULES.typed[1]}</b>.</li>
+    <li>Ha nem tudod: <b>„Kérem a 6 opciót”</b> — elsőre <b>${RULES.options[0]}</b>, másodikra <b>${RULES.options[1]}</b>.</li>
+    <li><b>Tippkérdés:</b> egy szám, egy próba. 10%-on belül ${RULES.tippBands[0].pts}, 25%-on belül ${RULES.tippBands[1].pts}, 50%-on belül ${RULES.tippBands[2].pts} pont, a legközelebbi +${RULES.tippClosest}. A végén derül ki!</li>
+    <li><b>Sorozat:</b> 5 elsőre beírt jó válasz egymás után +${RULES.streak[0].bonus}, 10 egymás után +${RULES.streak[1].bonus}.</li>
+    <li><b>Duplázó:</b> egyszer bekapcsolhatod — dupla pont, de ha 0 lesz belőle, ${RULES.doubleFail}.</li>
+    <li><b>„Később”:</b> átugorhatod a kérdést, a maradék időd megmarad, a végén visszatérhetsz.</li>
+  </ul></div>`;
+}
+function renderLobby() {
+  $app.innerHTML = `<div class="center fadein" style="justify-content:flex-start;gap:14px">
+    <div class="logo display" style="font-size:40px">Szia, <span class="gold">${esc(me.name)}</span>!</div>
+    <div class="hint">Várjuk, hogy mindenki megérkezzen. A játékmester indítja a kvízt.</div>
+    <div class="names" id="names"></div>
+    <div id="bets">${betsForm()}</div>
+    ${rulesCard()}
+  </div>`;
+  updateLobbyNames(); wireBets();
+}
+let lobbySig = "";
+function updateLobbyNames() {
+  const el = document.getElementById("names"); if (!el) return;
+  el.innerHTML = players.map(p => `<span class="pill ${p.id === me.id ? "me" : ""}">${p.id === me.id ? "⭐ " : "🎄 "}${esc(p.name)}</span>`).join("");
+  const sig = players.map(p => p.id).join(",");
+  if (sig !== lobbySig && lobbySig && !document.activeElement?.closest?.("#bets")) { document.getElementById("bets").innerHTML = betsForm(); wireBets(); }
+  lobbySig = sig;
+}
+function wireBets() {
+  const btn = document.getElementById("saveBets"); if (!btn) return;
+  btn.onclick = async () => {
+    const bets = { winner: document.getElementById("bw").value || null, last: document.getElementById("bl").value || null, score: document.getElementById("bs").value.replace(/\D/g, "") || null };
+    if (bets.score) bets.score = Number(bets.score);
+    btn.disabled = true;
+    await sb.from("kviz_players").update({ bets, updated_at: new Date().toISOString() }).eq("id", me.id);
+    me.bets = bets; btn.disabled = false; btn.textContent = "Fogadás frissítése";
+    document.getElementById("betMsg").textContent = "✓ A fogadásod rögzítve.";
+  };
+}
+
+function renderReady() {
+  $app.innerHTML = `<div class="center fadein">
+    <div class="tree">🔔</div>
+    <div class="logo display" style="font-size:46px">Indulhat<br>a játék?</div>
+    <p class="muted">Ha mindenki rányomott, közösen indulunk.</p>
+    <button class="btn green" id="rdy" style="font-size:24px;padding:22px">Készen állok! 🚀</button>
+    ${me.bets ? "" : `<p class="hint">Fogadást nem tettél — most már nem lehet. 🙈</p>`}
+  </div>`;
+  document.getElementById("rdy").onclick = async e => {
+    e.target.disabled = true;
+    await sb.from("kviz_players").update({ ready: true }).eq("id", me.id);
+    me.ready = true; screen = "waitready"; render();
+  };
+}
+function renderWaitReady() {
+  const r = players.filter(p => p.ready).length;
+  $app.innerHTML = `<div class="center"><div class="tree">⏳</div><div class="display" style="font-size:40px">Várjuk a többieket…</div>
+    <div class="display gold" style="font-size:64px">${r} / ${players.length}</div><p class="muted">Ne zárd be az oldalt!</p></div>`;
+}
+function renderCountdown() {
+  const left = Math.ceil((new Date(game.start_at).getTime() - now()) / 1000);
+  showOverlay(`<div><div class="muted display" style="font-size:28px">Indulás</div><div class="big display pop" key="${left}">${Math.max(1, left)}</div></div>`);
+}
+
+// ---------- játék ----------
+const ORDER = QUESTIONS.map(q => q.id);
+function currentQ() { if (!st || st.finished) return null; return qById(ORDER[st.idx]); }
+function liveScore() { return QUESTIONS.reduce((s, q) => s + (q.type === "tudas" ? (st.q[q.id].points || 0) : 0), 0) + st.streakBonus + Number((me && me.override_pts) || 0); }
+function doneCount() { return QUESTIONS.filter(q => st.q[q.id].done).length; }
+
+function renderPlay() {
+  const q = currentQ(); if (!q) return finish();
+  const s = st.q[q.id], r = roundOf(q), n = ORDER.indexOf(q.id) + 1;
+  const isTipp = q.type === "tipp";
+  const typedLeft = 2 - s.typed.length;
+  const canDouble = !st.doubleUsed || s.doubled;
+  const started = s.typed.length || s.opts.length;
+  $app.innerHTML = `
+    <div class="top">
+      <span class="pill">${r.icon} ${r.name}</span>
+      <span class="pill num">${n} / ${QUESTIONS.length}</span>
+      <div class="score display num" style="text-align:right"><small>pont</small><span id="sc">${fmt(liveScore())}</span></div>
+    </div>
+    <div class="bars">
+      <div class="barlbl"><span>⏱️ <span id="tl" class="num"></span></span><span>${st.streak >= 2 ? `<span class="streak">🔥 ${st.streak}</span>` : ""}</span></div>
+      <div class="bar time"><i id="tb"></i></div>
+      <div class="bar prog"><i style="width:${doneCount() / QUESTIONS.length * 100}%"></i></div>
+      ${st.skipped.length ? `<div class="barlbl"><span>⏭️ Kihagyva: ${st.skipped.length}</span><span></span></div>` : ""}
+    </div>
+    <div class="card qcard fadein" id="qc">
+      <div class="qmeta"><span class="pill ${isTipp ? "tag-tipp" : "tag-tudas"}">${isTipp ? "🎯 TIPP" : "🧠 TUDÁS"}</span>${s.doubled ? `<span class="pill" style="color:var(--gold)">✖️2 DUPLÁZÓ</span>` : ""}</div>
+      <div class="qtext">${esc(q.q)}</div>
+      ${!started && canDouble ? `<div class="dbl ${s.armed ? "on" : ""}" id="dbl"><span>🃏 Duplázó joker ${st.doubleUsed ? "" : "(1×)"}</span><span class="switch"></span></div>` : ""}
+      <div id="body"></div>
+      <div class="feedback" id="fb"></div>
+    </div>`;
+  const dbl = document.getElementById("dbl");
+  if (dbl) dbl.onclick = () => { s.armed = !s.armed; saveSt(); dbl.classList.toggle("on", s.armed); };
+  renderBody(q);
+  tick(true);
+}
+
+function renderBody(q) {
+  const s = st.q[q.id], body = document.getElementById("body");
+  const skipBtn = canSkip() ? `<button class="btn ghost" id="skip">⏭️ Később</button>` : "";
+  if (q.type === "tipp") {
+    body.innerHTML = `<div style="position:relative;margin-top:16px"><input id="ans" inputmode="numeric" autocomplete="off" placeholder="Tipped (szám)"><span class="unit">${esc(q.unit || "")}</span></div>
+      <div class="actions"><button class="btn" id="send">Tippelek 🎯</button>${skipBtn}</div>`;
+    const inp = document.getElementById("ans");
+    inp.oninput = () => { const d = inp.value.replace(/[^\d]/g, ""); inp.value = d ? Number(d).toLocaleString("hu-HU") : ""; };
+    const send = () => { const v = inp.value.replace(/[^\d]/g, ""); if (!v) return; submitTipp(q, Number(v)); };
+    document.getElementById("send").onclick = send; inp.onkeydown = e => e.key === "Enter" && send();
+  } else if (!s.usedOptions) {
+    const left = 2 - s.typed.length;
+    body.innerHTML = (left > 0 ? `<div style="margin-top:16px"><input id="ans" autocomplete="off" autocapitalize="off" placeholder="Írd be a választ…"></div>
+      <div class="hint" style="margin-top:6px;text-align:left">${left === 2 ? `Elsőre ${RULES.typed[0]} pont + gyorsasági bónusz` : `Még egy próba: ${RULES.typed[1]} pont`}</div>` : `<p class="muted" style="margin-top:14px">Két beírás elfogyott — kérd az opciókat!</p>`) +
+      `<div class="actions">${left > 0 ? `<button class="btn" id="send">Beküldöm ✍️</button>` : ""}
+       <div class="row2"><button class="btn ghost" id="opts">🔢 Kérem a 6 opciót</button>${skipBtn || `<span></span>`}</div></div>`;
+    const inp = document.getElementById("ans");
+    if (inp) { inp.focus(); const send = () => inp.value.trim() && submitTyped(q, inp.value.trim()); document.getElementById("send").onclick = send; inp.onkeydown = e => e.key === "Enter" && send(); }
+    document.getElementById("opts").onclick = () => { s.usedOptions = true; commitDouble(s); saveSt(); renderBody(q); };
+  } else {
+    body.innerHTML = `<div class="hint" style="margin-top:12px;text-align:left">${s.opts.length ? `Még egy próba: ${RULES.options[1]} pont` : `Elsőre ${RULES.options[0]} pont`}</div>
+      <div class="opts">${q.options.map((o, i) => `<button class="opt ${s.opts.includes(i) ? "bad" : ""}" data-i="${i}" ${s.opts.includes(i) ? "disabled" : ""}>${String.fromCharCode(65 + i)}. ${esc(o)}</button>`).join("")}</div>
+      ${skipBtn ? `<div class="actions">${skipBtn}</div>` : ""}`;
+    body.querySelectorAll(".opt").forEach(b => b.onclick = () => submitOpt(q, Number(b.dataset.i), b));
+  }
+  const sk = document.getElementById("skip"); if (sk) sk.onclick = () => skip(q);
+}
+
+function canSkip() {
+  const q = currentQ(); const pending = ORDER.filter(id => !st.q[id].done && id !== q.id);
+  return pending.length > 0;
+}
+function commitDouble(s) { if (s.armed && !s.doubled) { s.doubled = true; st.doubleUsed = true; } }
+
+function fb(text, cls) { const el = document.getElementById("fb"); if (el) { el.className = "feedback " + cls; el.textContent = text; } }
+
+function submitTyped(q, val) {
+  if (busy) return; const s = st.q[q.id]; commitDouble(s);
+  const ok = checkTyped(q, val); s.typed.push({ v: val, ok });
+  if (ok) {
+    const first = s.typed.length === 1;
+    let pts = RULES.typed[s.typed.length - 1] + (first ? speedBonus(s.elapsed) : 0);
+    s.speedBonus = first ? speedBonus(s.elapsed) : 0;
+    if (s.doubled) pts *= 2;
+    return complete(q, "correct", pts, first);
+  }
+  saveSt();
+  document.getElementById("qc").classList.remove("shake"); void document.getElementById("qc").offsetWidth; document.getElementById("qc").classList.add("shake");
+  renderBody(q); fb(s.typed.length < 2 ? "❌ Nem ez — még egy próba!" : "❌ Nem talált. Kérd az opciókat!", "bad");
+  if (navigator.vibrate) navigator.vibrate(120);
+}
+function submitOpt(q, i, btn) {
+  if (busy) return; const s = st.q[q.id]; commitDouble(s);
+  if (i === q.correct) {
+    btn.classList.add("good");
+    let pts = RULES.options[s.opts.length]; if (s.doubled) pts *= 2;
+    return complete(q, "correct", pts, false);
+  }
+  s.opts.push(i); saveSt(); btn.classList.add("bad"); btn.disabled = true;
+  if (navigator.vibrate) navigator.vibrate(120);
+  if (s.opts.length >= 2) return complete(q, "wrong", s.doubled ? RULES.doubleFail : 0, false);
+  renderBody(q); fb("❌ Nem ez — még egy próba!", "bad");
+}
+function submitTipp(q, v) {
+  if (busy) return; const s = st.q[q.id]; commitDouble(s); s.tipp = v;
+  complete(q, "tipp", 0, false);
+}
+function timeout(q) {
+  const s = st.q[q.id];
+  if (q.type === "tipp") return complete(q, "tipp", 0, false, true);
+  complete(q, "timeout", s.doubled ? RULES.doubleFail : 0, false, true);
+}
+
+async function complete(q, status, pts, firstTyped, isTimeout) {
+  busy = true;
+  const s = st.q[q.id]; s.done = true; s.points = q.type === "tudas" ? pts : 0; s.status = status;
+  const n = ORDER.indexOf(q.id) + 1;
+  let streakMsg = "";
+  if (q.type === "tudas") {
+    if (firstTyped) {
+      st.streak++; st.firstCount++; st.bestStreak = Math.max(st.bestStreak, st.streak);
+      const hit = RULES.streak.find(x => x.at === st.streak);
+      if (hit) { st.streakBonus += hit.bonus; streakMsg = `🔥 ${st.streak}-ös sorozat! +${hit.bonus}`; }
+    } else st.streak = 0;
+  }
+  st.skipped = st.skipped.filter(id => id !== q.id);
+  saveSt();
+  // visszajelzés
+  if (q.type === "tipp") fb(isTimeout ? "⏱️ Lejárt az idő — nincs tipp." : "🎯 Tipp rögzítve! A végén kiderül…", isTimeout ? "bad" : "good");
+  else if (status === "correct") { fb(`✅ Jó válasz! +${pts}${streakMsg ? "  " + streakMsg : ""}`, "good"); if (firstTyped) confetti(streakMsg ? 120 : 40); }
+  else fb(isTimeout ? `⏱️ Lejárt az idő${pts < 0 ? ` (${pts})` : ""}` : `💥 Nem sikerült${pts < 0 ? ` (${pts})` : ""}`, "bad");
+  document.querySelectorAll("#body button, #body input").forEach(b => b.disabled = true);
+  const sc = document.getElementById("sc"); if (sc) sc.textContent = fmt(liveScore());
+  // mentés
+  const row = { player_id: me.id, q_id: q.id, kind: q.type, status, attempts: [...s.typed.map(t => ({ mode: "text", value: t.v, ok: t.ok })), ...s.opts.map(i => ({ mode: "opt", value: q.options[i], ok: false }))].concat(status === "correct" && s.usedOptions ? [{ mode: "opt", value: q.options[q.correct], ok: true }] : []),
+    used_options: s.usedOptions, doubled: s.doubled, first_typed: !!firstTyped, points: s.points, speed_bonus: s.speedBonus || 0,
+    tipp_value: q.type === "tipp" ? (s.tipp ?? null) : null, time_ms: Math.round(s.elapsed), updated_at: new Date().toISOString() };
+  const nextIdx = findNext();
+  const finished = nextIdx === -1;
+  const upd = { current_q: finished ? QUESTIONS.length : ORDER.indexOf(ORDER[nextIdx]) + 1, done_count: doneCount(), score: liveScore(), streak: st.streak, streak_bonus: st.streakBonus, double_used: st.doubleUsed, updated_at: new Date().toISOString() };
+  if (finished) upd.finished_at = new Date(now()).toISOString();
+  saveRemote(row, upd, q, n, status, firstTyped, streakMsg);
+  setTimeout(() => {
+    busy = false;
+    if (finished) { st.finished = true; saveSt(); screen = "done"; render(); confetti(100); }
+    else { st.idx = nextIdx; st.skipped = st.skipped.filter(id => id !== ORDER[nextIdx]); saveSt(); renderPlay(); }
+  }, status === "correct" ? 1300 : 1500);
+}
+async function saveRemote(row, upd, q, n, status, firstTyped, streakMsg) {
+  for (let i = 0; i < 4; i++) {
+    const a = await sb.from("kviz_answers").upsert(row);
+    const b = await sb.from("kviz_players").update(upd).eq("id", me.id);
+    if (!a.error && !b.error) break;
+    await new Promise(r => setTimeout(r, 800 * (i + 1)));
+  }
+  const ev = q.type === "tipp" ? `🎯 Valaki tippelt a ${n}. kérdésre` : status === "correct" ? (firstTyped ? `✅ Valaki a ${n}. kérdésnél — elsőre!` : `☑️ Valaki a ${n}. kérdésnél — nem elsőre`) : `❌ Valaki a ${n}. kérdésnél — nem sikerült`;
+  pushEvent(ev, status);
+  if (streakMsg) pushEvent(`🔥 Valaki ${st.streak}-ös sorozatban van!`, "streak");
+  if (upd.finished_at) pushEvent(`🏁 Valaki végzett!`, "finish");
+}
+function findNext() {
+  for (let i = st.idx + 1; i < ORDER.length; i++) if (!st.q[ORDER[i]].done && !st.skipped.includes(ORDER[i])) return i;
+  const sk = st.skipped.find(id => !st.q[id].done); if (sk) return ORDER.indexOf(sk);
+  for (let i = 0; i < ORDER.length; i++) if (!st.q[ORDER[i]].done) return i;
+  return -1;
+}
+function skip(q) {
+  const s = st.q[q.id]; if (!s.typed.length && !s.opts.length && !s.doubled) s.armed = false;
+  if (!st.skipped.includes(q.id)) st.skipped.push(q.id);
+  const nx = (() => {
+    for (let i = st.idx + 1; i < ORDER.length; i++) if (!st.q[ORDER[i]].done && !st.skipped.includes(ORDER[i])) return i;
+    const sk = st.skipped.find(id => !st.q[id].done && id !== q.id); if (sk) return ORDER.indexOf(sk);
+    return st.idx;
+  })();
+  st.skipped = st.skipped.filter(id => id !== ORDER[nx] || id === q.id);
+  st.idx = nx; saveSt(); renderPlay();
+}
+function finish() { st.finished = true; saveSt(); screen = "done"; render(); }
+
+function tick(force) {
+  const t = performance.now(); const dt = lastTick ? t - lastTick : 0; lastTick = t;
+  if (screen === "countdown") { route(); if (screen === "countdown") renderCountdown(); return; }
+  if (screen !== "play" || !st) return;
+  const q = currentQ(); if (!q) return;
+  const s = st.q[q.id];
+  const running = game && game.phase === "running" && !game.paused;
+  if (running && !s.done && !busy && !force) { s.remaining -= dt; s.elapsed += dt; if (Math.random() < .05) saveSt(); }
+  const tb = document.getElementById("tb"), tl = document.getElementById("tl");
+  if (tb) { const p = Math.max(0, s.remaining) / CFG.Q_TIME_MS * 100; tb.style.width = Math.min(100, p) + "%"; tb.classList.toggle("low", s.remaining < 10000); }
+  if (tl) tl.textContent = game && game.paused ? "SZÜNET ⏸️" : Math.max(0, Math.ceil(s.remaining / 1000)) + " mp";
+  if (game && game.paused) showOverlay(`<div><div class="big display">⏸️</div><div class="display" style="font-size:36px">Szünet</div><p class="muted">A játékmester megállította az órát.</p></div>`, "pause");
+  else hideOverlay("pause");
+  if (running && !s.done && !busy && s.remaining <= 0) timeout(q);
+}
+
+// ---------- vége ----------
+function renderDone() {
+  const typedOk = st.firstCount;
+  $app.innerHTML = `<div class="center fadein">
+    <div class="result">🏁</div>
+    <div class="logo display" style="font-size:44px">Végeztél!</div>
+    <div class="card"><div class="muted">Kvízpontjaid (tippek nélkül)</div><div class="display gold num" style="font-size:72px" id="dscore">${fmt(liveScore())}</div>
+      <div class="hint">A tippkérdések és a fogadások pontjai az eredményhirdetésen derülnek ki!</div></div>
+    <div class="stats"><div class="card"><b class="num">${typedOk}</b><span class="muted">elsőre beírva jó</span></div><div class="card"><b class="num">🔥 ${st.bestStreak}</b><span class="muted">leghosszabb sorozat</span></div></div>
+    <p class="muted" id="left"></p>
+    <p class="display" style="font-size:26px">👀 Nézd a kivetítőt!</p></div>`;
+  updateDone();
+}
+function updateDone() { const ds = document.getElementById("dscore"); if (ds) ds.textContent = fmt(liveScore()); const el = document.getElementById("left"); if (el) { const l = players.filter(p => !p.finished_at).length; el.textContent = l ? `Még ${l} játékos dolgozik…` : "Mindenki végzett! Jön az eredményhirdetés."; } }
+
+async function renderReveal() {
+  $app.innerHTML = `<div class="center"><div class="result">🏆</div><div class="logo display" style="font-size:42px">Eredményhirdetés<br>a kivetítőn!</div><p class="muted" id="myres"></p></div>`;
+  setTimeout(async () => {
+    const res = computeResults(await loadPlayers(), await loadAnswers());
+    const r = res.rows.find(x => x.p.id === me.id);
+    const el = document.getElementById("myres");
+    if (r && el) el.innerHTML = `<span class="display gold" style="font-size:40px">${r.rank}. hely</span><br><span class="num">${fmt(r.total)} pont</span>`;
+  }, 100000);
+}
+
+// ---------- overlay / toast ----------
+let ovKind = null;
+function showOverlay(html, kind = "cd") {
+  let el = document.getElementById("ov");
+  if (!el) { el = document.createElement("div"); el.id = "ov"; el.className = "overlay"; document.body.appendChild(el); }
+  if (el.dataset.html !== html) { el.innerHTML = html; el.dataset.html = html; }
+  ovKind = kind;
+}
+function hideOverlay(kind) { const el = document.getElementById("ov"); if (el && (!kind || ovKind === kind)) { el.remove(); ovKind = null; } }
+function toast(t) { const d = document.createElement("div"); d.className = "pill pop"; d.style.cssText = "position:fixed;left:50%;top:16px;transform:translateX(-50%);z-index:80;background:#1f2a52;font-size:16px;padding:10px 16px"; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 3000); }
+
+boot();
+</script>
+</body>
+</html>

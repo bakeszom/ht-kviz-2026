@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>H&T Kvíz 2026 — Játékmester</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  #app { max-width: 1100px; margin: 0 auto; padding: 20px 16px 60px; position: relative; z-index: 1; }
+  h1 { font-size: 40px; margin: 0; } h2 { font-size: 22px; margin: 0 0 12px; }
+  .grid { display: grid; gap: 16px; }
+  .ctrl { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .ctrl .btn { font-size: 16px; padding: 12px 16px; }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+  th { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; }
+  td .btn { font-size: 13px; padding: 7px 10px; border-radius: 10px; box-shadow: none; }
+  .phase { font-size: 22px; font-weight: 900; }
+  .ok { color: var(--green); } .no { color: var(--muted); } .warn { color: #ff8c8c; }
+  .small { font-size: 13px; color: var(--muted); }
+  a { color: var(--gold); }
+  .wrongrow td:nth-child(3) { font-weight: 800; color: #ffd0d0; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="questions.js"></script>
+<script src="common.js"></script>
+<script>
+const $app = document.getElementById("app");
+let game = null, players = [], answers = [], timer = null;
+
+function gate() {
+  if (sessionStorage.getItem("htkviz_admin") === "1") return start();
+  $app.innerHTML = `<div class="card" style="max-width:380px;margin:80px auto;text-align:center"><h1 class="display gold">Játékmester</h1>
+    <input id="pin" type="password" inputmode="numeric" placeholder="PIN" style="margin:16px 0"><button class="btn" id="go">Belépés</button><p class="warn" id="e"></p></div>`;
+  const go = () => { if (document.getElementById("pin").value === CFG.ADMIN_PIN) { sessionStorage.setItem("htkviz_admin", "1"); start(); } else document.getElementById("e").textContent = "Rossz PIN."; };
+  document.getElementById("go").onclick = go; document.getElementById("pin").onkeydown = e => e.key === "Enter" && go();
+}
+
+async function start() { await syncClock(); await refresh(); setInterval(refresh, 2000); setInterval(drawClock, 500); }
+
+async function refresh() {
+  [game, players, answers] = await Promise.all([loadGame(), loadPlayers(), loadAnswers()]);
+  // automatikus indulás, ha mindenki kész
+  const act = players.filter(p => !p.kicked);
+  if (game.phase === "ready" && act.length && act.every(p => p.ready)) await go();
+  draw();
+}
+const setGame = patch => sb.from("kviz_game").update({ ...patch, updated_at: new Date().toISOString() }).eq("id", 1);
+
+async function askReady() { await setGame({ phase: "ready" }); await refresh(); }
+async function go() { await setGame({ phase: "running", start_at: new Date(now() + 4500).toISOString(), paused: false, pause_total_ms: 0, pause_started: null }); game = await loadGame(); }
+async function pause() { await setGame({ paused: true, pause_started: new Date(now()).toISOString() }); await refresh(); }
+async function resume() {
+  const add = now() - new Date(game.pause_started).getTime();
+  await setGame({ paused: false, pause_started: null, pause_total_ms: Number(game.pause_total_ms || 0) + Math.max(0, add) }); await refresh();
+}
+async function reveal() { await setGame({ phase: "reveal", reveal_at: new Date(now() + 400).toISOString() }); await refresh(); }
+async function backToLobby() { await setGame({ phase: "lobby" }); await refresh(); }
+async function resetAll() {
+  if (!confirm("Biztosan törölsz MINDEN játékost, választ és eseményt? Ez nem vonható vissza.")) return;
+  await sb.from("kviz_answers").delete().neq("q_id", "");
+  await sb.from("kviz_players").delete().neq("name", "");
+  await sb.from("kviz_events").delete().gt("id", 0);
+  await setGame({ phase: "lobby", start_at: null, paused: false, pause_started: null, pause_total_ms: 0, reveal_at: null });
+  await refresh();
+}
+async function extra(id, ms) { const p = players.find(x => x.id === id); await sb.from("kviz_players").update({ extra_ms: Number(p.extra_ms || 0) + ms }).eq("id", id); await refresh(); }
+async function kick(id) { const p = players.find(x => x.id === id); if (!confirm(`${p.name} kiléptetése?`)) return; await sb.from("kviz_players").update({ kicked: !p.kicked }).eq("id", id); await refresh(); }
+async function rename(id) { const p = players.find(x => x.id === id); const n = prompt("Új név:", p.name); if (n && n.trim()) { await sb.from("kviz_players").update({ name: n.trim().slice(0, 30) }).eq("id", id); await refresh(); } }
+async function unready(id) { await sb.from("kviz_players").update({ ready: false }).eq("id", id); await refresh(); }
+
+// Hibás beírt válasz elfogadása
+async function accept(pid, qid, idx) {
+  const a = answers.find(x => x.player_id === pid && x.q_id === qid); const p = players.find(x => x.id === pid);
+  let pts = RULES.typed[idx]; if (a.doubled) pts *= 2;
+  const delta = pts - (a.points || 0);
+  if (delta <= 0) { alert("Ez a válasz már legalább ennyi pontot ér."); return; }
+  const att = (a.attempts || []).map((t, i) => i === idx ? { ...t, ok: true, override: true } : t);
+  await sb.from("kviz_answers").update({ points: pts, status: "override", attempts: att, updated_at: new Date().toISOString() }).eq("player_id", pid).eq("q_id", qid);
+  await sb.from("kviz_players").update({ override_pts: Number(p.override_pts || 0) + delta, score: Number(p.score || 0) + delta }).eq("id", pid);
+  await refresh();
+}
+
+function drawClock() {
+  const el = document.getElementById("clk"); if (!el || !game) return;
+  const ms = gameElapsed(game); const s = Math.floor(ms / 1000);
+  el.textContent = game.start_at ? String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0") : "–";
+}
+
+function draw() {
+  const act = players.filter(p => !p.kicked);
+  const allDone = act.length && act.every(p => p.finished_at);
+  const ph = { lobby: "🟡 Várakozás (fogadások)", ready: "🔔 Kész-kérés kiküldve", running: game.paused ? "⏸️ SZÜNET" : "🟢 Játék folyik", reveal: "🏆 Eredményhirdetés" }[game.phase] || game.phase;
+  const wrong = [];
+  answers.forEach(a => (a.attempts || []).forEach((t, i) => {
+    if (a.kind === "tudas" && t.mode === "text" && !t.ok && i < 2 && !(a.first_typed)) {
+      const p = players.find(x => x.id === a.player_id); const q = qById(a.q_id);
+      if (p && q && !(a.status === "override" && (a.attempts || []).some(x => x.override))) wrong.push({ p, q, a, i, t });
+    }
+  }));
+  const res = computeResults(players, answers);
+  $app.innerHTML = `
+  <div class="ctrl" style="justify-content:space-between;margin-bottom:16px">
+    <h1 class="display">🎅 Játékmester</h1>
+    <div class="small"><a href="tv.html" target="_blank">Kivetítő ↗</a> · <a href="./" target="_blank">Játékos oldal ↗</a></div>
+  </div>
+  <div class="grid">
+    <div class="card"><div class="ctrl" style="justify-content:space-between">
+      <div><div class="phase">${ph}</div><div class="small">Közös óra: <b id="clk" class="num">–</b> · Játékosok: ${act.length} · Kész: ${act.filter(p => p.ready).length} · Végzett: ${act.filter(p => p.finished_at).length}</div></div>
+      <div class="ctrl">
+        ${game.phase === "lobby" ? `<button class="btn green" onclick="askReady()">🔔 Start — kész-kérés mindenkinek</button>` : ""}
+        ${game.phase === "ready" ? `<button class="btn green" onclick="go()">🚀 Indítás most (nem várunk)</button><button class="btn ghost" onclick="backToLobby()">↩ Vissza</button>` : ""}
+        ${game.phase === "running" ? (game.paused ? `<button class="btn green" onclick="resume()">▶️ Folytatás</button>` : `<button class="btn" onclick="pause()">⏸️ Szünet mindenkinek</button>`) : ""}
+        ${game.phase === "running" ? `<button class="btn ${allDone ? "green" : "ghost"}" onclick="${allDone ? "reveal()" : "confirm('Még nem végzett mindenki. Mégis indítod az eredményhirdetést?') && reveal()"}">🏆 Eredmények</button>` : ""}
+        ${game.phase === "reveal" ? `<button class="btn ghost" onclick="reveal()">🔁 Animáció újra</button>` : ""}
+        <button class="btn red" onclick="resetAll()">🗑️ Teljes nullázás</button>
+      </div></div></div>
+
+    <div class="card"><h2>Játékosok</h2><table>
+      <tr><th>Név</th><th>Kész</th><th>Fogadás</th><th>Kérdés</th><th>Pont (élő)</th><th>Sorozat</th><th>Végzett</th><th></th></tr>
+      ${players.map(p => `<tr style="${p.kicked ? "opacity:.4" : ""}"><td><b>${esc(p.name)}</b></td>
+        <td>${p.ready ? `<span class="ok">✔</span>` : `<span class="no">–</span>`}</td>
+        <td>${p.bets ? `<span class="ok">🎰</span>` : `<span class="no">–</span>`}</td>
+        <td class="num">${p.done_count || 0} / ${QUESTIONS.length}</td>
+        <td class="num"><b>${fmt(p.score)}</b>${p.override_pts ? ` <span class="small">(+${p.override_pts} elfog.)</span>` : ""}</td>
+        <td class="num">${p.streak ? "🔥" + p.streak : "–"}</td>
+        <td>${p.finished_at ? `<span class="ok">🏁</span>` : "–"}</td>
+        <td style="white-space:nowrap"><button class="btn ghost" onclick="extra('${p.id}',30000)">+30 mp</button>
+          <button class="btn ghost" onclick="rename('${p.id}')">✏️</button>
+          ${game.phase === "ready" && p.ready ? `<button class="btn ghost" onclick="unready('${p.id}')">kész ✖</button>` : ""}
+          <button class="btn ghost" onclick="kick('${p.id}')">${p.kicked ? "↩" : "🚪"}</button></td></tr>`).join("")}
+    </table></div>
+
+    <div class="card"><h2>✍️ Hibás beírt válaszok — elfogadhatod (${wrong.length})</h2>
+      ${wrong.length ? `<table><tr><th>Ki</th><th>Kérdés</th><th>Amit írt</th><th>Helyes</th><th>Most</th><th></th></tr>
+      ${wrong.slice().reverse().map(w => `<tr class="wrongrow"><td>${esc(w.p.name)}</td><td class="small">${ROUNDS[w.q.round - 1].icon} ${esc(w.q.q)}</td><td>„${esc(w.t.value)}”</td><td class="small">${esc(w.q.answer)}</td><td class="num">${w.a.points}</td>
+        <td><button class="btn green" onclick="accept('${w.p.id}','${w.q.id}',${w.i})">Elfogadom (${RULES.typed[w.i] * (w.a.doubled ? 2 : 1)})</button></td></tr>`).join("")}</table>` : `<p class="small">Nincs ilyen.</p>`}
+    </div>
+
+    <div class="card"><h2>Végeredmény előnézet (csak te látod)</h2><table>
+      <tr><th>#</th><th>Név</th><th>Kvíz</th><th>Sorozat</th><th>Tipp</th><th>Legközelebbi</th><th>Fogadás</th><th>Összesen</th></tr>
+      ${res.rows.map(r => `<tr><td>${r.rank}.</td><td><b>${esc(r.p.name)}</b></td><td class="num">${fmt(r.quiz)}</td><td class="num">${fmt(r.streak)}</td><td class="num">${fmt(r.tipp)}</td><td class="num">${fmt(r.closest)}</td><td class="num">${fmt(r.bets)}</td><td class="num"><b>${fmt(r.total)}</b></td></tr>`).join("")}
+    </table></div>
+  </div>`;
+  drawClock();
+}
+gate();
+</script>
+</body>
+</html>
