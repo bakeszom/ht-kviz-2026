@@ -1,10 +1,10 @@
-# H&T Karácsonyi Kvíz 2026 — kérdéssor v5
+# H&T Karácsonyi Kvíz 2026 — kérdéssor v6
 
 Adat: CloudERP 2026.01.01–12.07 (kész rendelések) · készlet és lokációk 12.08 · ePOD júl. 24-től · GPS-menetlevél jan. 1. – dec. 8..
 
-**33 kérdés:** 12 beírós tudás · 10 választós · 2 párosítós · 9 tipp.
+**33 kérdés:** 12 beírós tudás · 7 választós · 2 párosítós · 12 tipp.
 
-Pontok: bónusz-tipp 5%-on belül +50 · beírva 100/60 (+max 30 gyorsasági bónusz) · 6 opcióból 40/15 · választós 60 (az Alpha-Dent–Diversey 50) · párosítás 25/pár · tipp 100/60/30 + legközelebbi +50.
+Pontok: bónusz-tipp 5%-on belül +50 · beírva 100/60 (+max 30 gyorsasági bónusz) · 6 opcióból 40/15 · választós 60 (Peti-kérdés 80, Alpha-Dent–Diversey 50) · párosítás 25/pár · tipp 100/60/30 + legközelebbi +50.
 
 ## 1. kör — Raktár
 
@@ -48,18 +48,20 @@ Pontok: bónusz-tipp 5%-on belül +50 · beírva 100/60 (+max 30 gyorsasági bó
 - Beírva elfogadja: commerce szappan (gépelés közben termékeket dob fel: Clean Center)
 - 6 opció: Sofia felmosószer 5L · Kim mosogatószer 5L · Commerce folyékony szappan 5L · Sidonia mosogatószer 5L · Kliniko-speed fertőtlenítő 5L · Maximum gépi mosogatószer 5L
 
-**9. Melyik Bonus termékből fogyott idén a legtöbb CSOMAG?** `TUDÁS (beírós + 6 opció)`
+**9. Melyik Bonus termékből adtunk el idén a legtöbbet (eladási egységben)?** `TUDÁS (beírós + 6 opció)`
 - Válasz: **BonusPRO törlőkendő SÁRGA (8 750 csomag; a kék 5 500, a Micromop 4 475)**
+- Bónusz-tipp: Tippeld meg: hány csomagot adtunk el belőle idén? → **8750 csomag** (5%-on belül +50)
 - Beírva elfogadja: törlőkendő sárga · bonuspro sárga · pro sárga (gépelés közben termékeket dob fel: Bonus)
 - 6 opció: Bonus Micromop · BonusPRO törlőkendő sárga · BonusPRO törlőkendő kék · Bonus Eco Sponge szivacs · Bonus fémdörzsi · Bonus univerzális törlőkendő
 
 **10. Hány FAJTA Brilliance termék található a C10/O3 lokáción?** `TIPP`
-- Válasz: **95 fajta (raktáron összesen 98 Brilliance van, a katalógusban 200)**
+- Válasz: **95 fajta — mind raktáron van (összesen 98 Brilliance van raktáron, a katalógusban 200)**
 
-**11. Melyik Brilliance termékből adtuk el idén a legtöbb DARABOT?** `TUDÁS (beírós + 6 opció)`
-- Válasz: **Brilliance üzemi zsíroldó 750 ml (653 db). Forintban a WC-olaj erdei gyümölcs vezet (1,07 M Ft).**
-- Beírva elfogadja: zsíroldó (gépelés közben termékeket dob fel: Brilliance)
-- 6 opció: Brilliance alkoholos felmosó virág 1L · Brilliance WC-olaj erdei gyümölcs · Brilliance üzemi zsíroldó 750 ml · Brilliance klóros szuperkoncentrátum · Brilliance ÖKO vízkőoldó · Brilliance gyorsfertőtlenítő
+**11. Melyik Hungaro Chemicals VEGYSZERBŐL adtuk el idén a legtöbb darabot? (szórófej, pumpa, flakon nem számít)** `TUDÁS (beírós + 6 opció)`
+- Válasz: **Combi Win felület- és üvegtisztító 1 kg — 732 db. Csavar: ha a szórófejet is számolnánk, az vinné (2 430 db)!**
+- Bónusz-tipp: Tippeld meg: hány darabot adtunk el belőle idén? → **732 db** (5%-on belül +50)
+- Beírva elfogadja: combi win (gépelés közben termékeket dob fel)
+- 6 opció: Combi Win üvegtisztító 1 kg · Combi Fresh Toilett WC-olaj 1 kg · Chemisept ALK fertőtlenítő 0,8 kg · D-Dish mosogatószer 1 kg · D-Dish mosogatószer 5 kg · D-Sept Foam 5 kg
 
 **12. Nagyjából hány FAJTA Bref van most raktáron?** `VÁLASZTÓS`
 - Válasz: **22 fajta (golyós, gél, Mega Pack — a katalógusban jóval több)**
@@ -82,20 +84,20 @@ Pontok: bónusz-tipp 5%-on belül +50 · beírva 100/60 (+max 30 gyorsasági bó
 - Beírva elfogadja: 25000
 - 6 opció: Ha útba esik, ingyen · 4 990 Ft · 9 990 Ft · 14 990 Ft · 19 990 Ft · 25 000 Ft
 
-**16. Nagyjából hány VEVŐI CSOPORTUNK van (az idei rendelések alapján)?** `VÁLASZTÓS`
+**16. Hány VEVŐI CSOPORTUNK van (az idei rendelések alapján)?** `TUDÁS (beírós + 6 opció)`
 - Válasz: **29 vevői csoport**
-- Választható: kb. 10 · kb. 20 · kb. 30 · kb. 50 · kb. 80 — 60 pont
+- Beírva elfogadja: 29
+- 6 opció: 19 · 24 · 29 · 34 · 39 · 45
 
 **17. Hány olyan vevőnk van, aki idén már TÖBB MINT 10 MILLIÓ forintot költött nálunk?** `TIPP`
 - Válasz: **23 vevő (tavaly ugyanekkor 20)**
 
 ## 4. kör — Kiszállítás
 
-**18. Kinek a legnagyobb idén a kiszállított rendelések összértéke?** `TUDÁS (beírós + 6 opció)`
+**18. Kinek a legnagyobb idén a kiszállított rendelések összértéke?** `VÁLASZTÓS`
 - Válasz: **Peti (258,6 M Ft; Feri 240,3 · Dani 200,6)**
 - Bónusz-tipp: Tippeld meg: hány forint értékben vitt ki Peti idén? → **258 617 244 Ft** (5%-on belül +50)
-- Beírva elfogadja: peti
-- 6 opció: Dani · Feri · Peti · Viktor · Pityu · Ádám
+- Választható: Peti · Dani · Viktor · Feri · Ádám · Márk · Pityu · Karesz · Bence · Bálint · Zalán — 80 pont
 
 **19. Ki gyűjtötte be a legtöbb aláírást az ePOD-ban (júl. 24. óta)?** `VÁLASZTÓS`
 - Válasz: **Viktor (822 aláírás; Peti 728, Feri 620, Dani 376)**
@@ -111,7 +113,7 @@ Pontok: bónusz-tipp 5%-on belül +50 · beírva 100/60 (+max 30 gyorsasági bó
 - Válasz: **Opel Vivaro (NCX476) — 3 907 menet, pedig kilométerben az utolsó (22 017 km). Master 3 662 · Trafic 3 571 · Movano 3 309**
 - Választható: Renault Master · Opel Movano · Renault Trafic · Opel Vivaro — 60 pont
 
-**22. Hány címet vitt ki Viktor az első napja (máj. 8.) óta? (A CloudERP-ben rá címkézett címek)** `TIPP`
+**22. Hány címet vitt ki Viktor az első napjától (máj. 8.) dec. 8-ig? (A CloudERP-ben rá címkézett címek)** `TIPP`
 - Válasz: **856 cím**
 
 ## 5. kör — Beszerzés és iroda
@@ -123,24 +125,22 @@ Pontok: bónusz-tipp 5%-on belül +50 · beírva 100/60 (+max 30 gyorsasági bó
 **24. Mennyi pénzt költöttünk idén az Árklubnál (nettó, beszállítói rendelések)?** `TIPP`
 - Válasz: **43 750 688 Ft (83 rendelés)**
 
-**25. Nagyjából hány SZÁLLÍTMÁNY érkezett be idén a Taxus-Tentől?** `VÁLASZTÓS`
+**25. Hány SZÁLLÍTMÁNY érkezett be idén a Taxus-Tentől?** `TIPP`
 - Válasz: **432 szállítmány — a Taxus jön a leggyakrabban (SZEREK.HU 333, Kiehl 236, Diversey 222)**
-- Választható: kb. 100 · kb. 200 · kb. 300 · kb. 430 · kb. 600 — 60 pont
 
-**26. Nagyjából mennyi pénzért hozott nekünk árut idén a Midáz (nettó)?** `VÁLASZTÓS`
-- Válasz: **kb. 22 millió Ft (21,6 M Ft, 71 rendelés, 63 szállítmány)**
-- Választható: kb. 5 M Ft · kb. 10 M Ft · kb. 20 M Ft · kb. 40 M Ft · kb. 80 M Ft — 60 pont
+**26. Mennyi pénzért hozott nekünk árut idén a Midáz (nettó, beszállítói rendelések)?** `TIPP`
+- Válasz: **21 612 278 Ft (71 rendelés, 63 szállítmány)**
 
 **27. A hét melyik napján jött idén a legtöbb rendelés?** `VÁLASZTÓS`
 - Válasz: **Kedd (3 749; a hétfő 3 633). Nyáron még a hétfő nyert!**
+- Bónusz-tipp: Tippeld meg: hány rendelés jött idén kedden? → **3749 rendelés** (5%-on belül +50)
 - Választható: hétfő · kedd · szerda · csütörtök · péntek · szombat · vasárnap — 60 pont
 
 **28. Hány új termék (cikkszám) került be idén a CloudERP-be?** `TIPP`
 - Válasz: **1 107 (ebből 454 a nyári kvíz óta)**
 
-**29. Nagyjából mennyit költöttünk idén ÖSSZESEN beszállítókra (nettó)?** `VÁLASZTÓS`
-- Válasz: **kb. 1,08 milliárd Ft — 3 389 beszállítói rendelés, 62 beszállító**
-- Választható: kb. 500 M Ft · kb. 800 M Ft · kb. 1,1 Mrd Ft · kb. 1,5 Mrd Ft · kb. 2 Mrd Ft — 60 pont
+**29. Mennyit költöttünk idén ÖSSZESEN beszállítókra (nettó, beszállítói rendelések)?** `TIPP`
+- Válasz: **1 083 844 658 Ft — 3 389 beszállítói rendelés, 62 beszállító**
 
 ## 6. kör — Vad tippek
 
@@ -161,6 +161,7 @@ Pontok: bónusz-tipp 5%-on belül +50 · beírva 100/60 (+max 30 gyorsasági bó
 
 | Kérdés | Válasz |
 |---|---|
+| Melyik Brilliance termékből adtuk el a legtöbbet? | Üzemi zsíroldó 750 ml (653 db) |
 | Melyik hónapban volt a legtöbb bevétel? | November (134 M Ft) |
 | Melyik idősávban írják alá a legtöbb szállítólevelet (ePOD)? | 12–14 (955) |
 | Ki vitt ki idén a legtöbb címet? | Dani (2 483) |
@@ -168,10 +169,8 @@ Pontok: bónusz-tipp 5%-on belül +50 · beírva 100/60 (+max 30 gyorsasági bó
 | Melyik nap autóztak a legtöbbet? | 2026.11.02., 1 241 km |
 | Hány vevőnk nőtt 40%-nál többet? | 50 (a 264-ből) |
 | Átlagos kosárérték idén? | 74 654 Ft |
-| Hány Hungaro Chemicals termékünk van? | 104, ebből 15 idén jött |
-| Hányféle kiszerelésben van Perwoll? | 9 |
 | Hány e-mail jött az e-mail ágens indulása óta? | 12 932 |
 
 ## Nyitott pont
 
-- **33 kérdés lett 30 helyett** (a Brilliance-bestseller, a vevői csoportok és a Bref jött be pluszban). Ha 30 kell, mondd meg, melyik 3 menjen tartalékba.
+- **33 kérdés** — ha 30 kell, mondd meg, melyik 3 menjen tartalékba.
