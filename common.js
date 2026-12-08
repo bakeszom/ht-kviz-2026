@@ -1,8 +1,8 @@
 // H&T Karácsonyi Kvíz 2026 — közös kód (játékos, kivetítő, admin)
 
 window.CFG = {
-  SUPABASE_URL: "https://nrxalvrmupcgorkzobru.supabase.co",
-  SUPABASE_KEY: "sb_publishable_8LW2yc9cSgSqFTMn0qim3w_w0iurlcI",
+  SUPABASE_URL: "https://cvpbezjxybyofeoaenyk.supabase.co",
+  SUPABASE_KEY: "sb_publishable_W_CWiioEbDv1xKyCzxHiug_boY4qpW0",
   ADMIN_PIN: "2026",
   Q_TIME_MS: 60000,
   POLL_MS: 1500,
