@@ -280,6 +280,7 @@ function renderPlay() {
     <div class="card qcard fadein" id="qc">
       <div class="qmeta"><span class="pill ${isTipp ? "tag-tipp" : "tag-tudas"}">${isTipp ? "🎯 TIPP" : "🧠 TUDÁS"}</span>${s.doubled ? `<span class="pill" style="color:var(--gold)">✖️2 DUPLÁZÓ</span>` : ""}</div>
       <div class="qtext">${esc(q.q)}</div>
+      ${q.img ? `<img src="${q.img}" alt="" style="display:block;margin:14px auto 0;max-height:170px;max-width:100%;border-radius:14px;background:#fff;padding:6px">` : ""}
       ${!started && canDouble ? `<div class="dbl ${s.armed ? "on" : ""}" id="dbl"><span>🃏 Duplázó joker ${st.doubleUsed ? "" : "(1×)"}</span><span class="switch"></span></div>` : ""}
       <div id="body"></div>
       <div class="feedback" id="fb"></div>

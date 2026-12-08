@@ -10,16 +10,15 @@ Tudáskérdésnél: **Válasz** = amit elfogadunk beírva (kis- és nagybetű, �
 
 ## 1. kör — Raktár
 
-**1. Melyik termékből áll most a legtöbb KILOGRAMM a raktárban?** `TUDÁS`
-- Válasz: **Domestos fertőtlenítő lemosószer 5L** (1 345 kanna, kb. 7,3 tonna)
-- Elfogad: domestos
-- 6 opció: Domestos 5L · Ooops! mini Jumbo WC-papír · Kalcium-klorid jégoldó 25 kg · Ooops! V hajtogatott kéztörlő · Tis mosogatószer 5L · Clean Center Sofia felmosószer 5L
+**1. Melyik lokáción áll most a legtöbb KILOGRAMM áru?** `TUDÁS` *(új, lokációs export 12.08.)*
+- Válasz: **R1/GGG** (kb. 9,7 tonna — főleg jégoldó és útszóró só)
+- Elfogad: ggg
+- 6 opció: R1/A10/O1 · R1/A60 · R1/GGG · R1/A20/O5 · R1/C50/O2 · R1/F30
 
-**2. Melyik termékből áll most a legtöbb DARAB a raktárban?** `TUDÁS`
-- Válasz: **Natúr lineáris tasak 200×300** (13 000 db)
-- Elfogad: tasak · lineáris tasak · natúr tasak
-- 6 opció: Natúr lineáris tasak 200×300 · Átlátszó szemeteszsák 550×550 · Papírpohár 180 ml · Ooops! mini Jumbo · Ooops! V hajtogatott kéztörlő · Műanyag pohár 2,2 dl
-- Csavar: a 2. a 250×350-es tasak (11 000), a 3. az átlátszó zsák (10 000).
+**2. Melyik lokáción van az Ooops! V hajtogatott kéztörlő?** `TUDÁS` *(új, termékfotóval)*
+- Válasz: **R1/A60** (6 592 csomag)
+- Elfogad: a60
+- 6 opció: R1/A30 · R1/A40 · R1/A50 · R1/A60 · R1/A70 · R1/B10
 
 **3. Melyik termékben áll most a legtöbb pénz úgy, hogy alig fogy?** `TUDÁS`
 - Válasz: **Pizzadoboz 30×30×3 cm** (300 csomag, 1 800 000 Ft)
@@ -30,9 +29,10 @@ Tudáskérdésnél: **Válasz** = amit elfogadunk beírva (kis- és nagybetű, �
 - Válasz: **44**
 - 6 opció: 24 · 32 · 36 · 40 · 44 · 48
 
-**5. Hány karton Ooops! V hajtogatott kéztörlő fér egy raklapra?** `TUDÁS`
-- Válasz: **36**
-- 6 opció: 24 · 30 · 32 · 36 · 40 · 44
+**5. Melyik lokáción áll a legtöbb KÜLÖNBÖZŐ termékfajta (az üzletet nem számolva)?** `TUDÁS` *(új)*
+- Válasz: **R1/C50/O2** (118 fajta — itt áll a pizzadoboz is!). 2. C10/O3 (110), 3. C20/O3 (78). Nyáron még a C10/O3 vezetett.
+- Elfogad: c50 o2
+- 6 opció: R1/C10/O3 · R1/C50/O2 · R1/C20/O3 · R1/C10/O2 · R1/C60/O1 · R1/F30
 
 **6. TIPP: a mostani eladási tempóval hány ÉV alatt fogyna el a raktárban álló pizzadoboz-készlet?** `TIPP`
 - Válasz: **74 év** (27 000 nap; ≈ 0,011 csomag/nap fogy)
@@ -172,9 +172,13 @@ Tudáskérdésnél: **Válasz** = amit elfogadunk beírva (kis- és nagybetű, �
 | T9 | A rendelések hány %-a jött a webshopból? | tipp | 48% |
 | T10 | Melyik beszállítótól vásároltunk idén a legnagyobb értékben? | tudás | Taxus-Ten (197 M Ft) |
 | T11 | Hány karton Harmony Z-hajtogatott kéztörlő fér egy raklapra? | tudás | 32 |
+| T12 | Melyik termékből áll most a legtöbb kg a raktárban? | tudás | Domestos 5L (kb. 7,3 t) |
+| T13 | Melyik termékből áll most a legtöbb darab? | tudás | Natúr lineáris tasak 200×300 (13 000) |
+| T14 | Hány karton Ooops! V hajtogatott kéztörlő fér egy raklapra? | tudás | 36 |
+| T15 | Hányféle termék áll az üzletben (R1/ÜZ)? | tipp | 601 |
 
 ## Nyitott pontok neked
 
-- **Polchelyes kérdés** most nincs benne: a lokációk nincsenek bent a BigQuery-ben, a nyári adat meg júliusi. Ha kell 1-2 „melyik polcon van X?” kérdés, mondj párat, amit biztosan tudsz, vagy küldj egy friss lokációs exportot.
+- **Lokációs kérdések** (1., 2., 5.) a 12.08-i exportból; a régi 1., 2., 5. kérdés a tartalékba került (T12–T14).
 - **Ádámos opció** a sofőrkérdéseknél: benne hagytam „Ádám”-ot zavaró opciónak — te nem játszol, szóval ez csak vicc.
 - Szólj, ha valamelyik **túl könnyű bennfenteseknek** (pl. 20. Dani).
