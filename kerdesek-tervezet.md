@@ -156,7 +156,7 @@ Pontok: beírva 100/60 (+max 30 gyorsasági bónusz) · 6 opcióból 40/15 · v�
 | Hány Hungaro Chemicals termékünk van, és hány jött idén? | 104, ebből 15 idén (tavaly 31) |
 | Hányféle kiszerelésben van Perwoll a katalógusban? | 9 (1,98 L-től 4,015 L-ig) |
 | Hány e-mail jött az e-mail ágens indulása (máj. 27.) óta? | 12 932 |
-| Hány fajta Bref van raktáron? | 21 |
+| Hány fajta Bref van raktáron? | 22 |
 | Melyik Clean Center termék hozta a legtöbb pénzt? | Sofia felmosószer 5L (5,4 M Ft) |
 | Mennyi a teljes raktárkészlet értéke? | kb. 117 M Ft |
 
