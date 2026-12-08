@@ -5,6 +5,7 @@ window.CFG = {
   SUPABASE_KEY: "sb_publishable_W_CWiioEbDv1xKyCzxHiug_boY4qpW0",
   ADMIN_PIN: "2026",
   Q_TIME_MS: 60000,
+  BONUS_Q_TIME_MS: 90000,   // bónusz-tippes kérdések
   POLL_MS: 1500,
   PLAY_URL: "https://bakeszom.github.io/ht-kviz-2026/",
 };
@@ -154,6 +155,8 @@ window.computeResults = function (players, answers) {
 window.fmt = n => (n === null || n === undefined || n === "" ? "–" : Number(n).toLocaleString("hu-HU"));
 window.esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 window.qById = id => QUESTIONS.find(q => q.id === id);
+window.qTime = q => q.time || (q.bonus ? CFG.BONUS_Q_TIME_MS : CFG.Q_TIME_MS);
+window.totalTimeMs = () => QUESTIONS.reduce((a, q) => a + qTime(q), 0);
 window.roundOf = q => ROUNDS.find(r => r.id === q.round);
 
 window.loadGame = async () => (await sb.from("kviz_game").select("*").eq("id", 1).single()).data;
