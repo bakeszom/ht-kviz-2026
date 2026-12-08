@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>H&T 2026 számokban 📊</title>
-<link rel="stylesheet" href="style.css?v=11">
+<link rel="stylesheet" href="style.css?v=12">
 <style>
   body { min-height: 100%; }
   .wrap { max-width: 1180px; margin: 0 auto; padding: 0 14px 80px; position: relative; z-index: 1; }
@@ -123,14 +123,14 @@
 <div class="wrap" id="app"><div class="lock"><div class="display gold" style="font-size:44px">📊 Betöltés…</div></div></div>
 <div id="tip"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="common.js?v=11"></script>
-<script src="stats-data.js?v=11"></script>
+<script src="common.js?v=12"></script>
+<script src="stats-data.js?v=12"></script>
 <script>
 // ================= alap =================
 const $app = document.getElementById("app"), $tip = document.getElementById("tip");
 const C = { blue: "#3987e5", orange: "#d95926", green: "#199e70", gold: "#c98500", pink: "#d55181", violet: "#9085e9", prev: "#6f7899" };
 const CAT = [C.blue, C.orange, C.green, C.gold, C.pink, C.violet];
-const DRV_COL = { Dani: C.blue, Feri: C.orange, Peti: C.green, Viktor: C.gold, "Márk": C.pink, "Ádám": C.violet };
+const DRV_COL = { Dani: C.blue, Feri: C.orange, Peti: C.green, Viktor: C.gold, Pityu: C.pink, "Ádám": C.violet, Bence: "#e66767", "Márk": "#008300", Karesz: "#8a93b5" };
 const CAR_COL = { "Renault Master": C.blue, "Opel Movano": C.orange, "Opel Vivaro": C.green, "Renault Trafic": C.gold };
 const HO = ["jan", "febr", "márc", "ápr", "máj", "jún", "júl", "aug", "szept", "okt", "nov", "dec"];
 const NAP = ["hétfő", "kedd", "szerda", "csütörtök", "péntek", "szombat", "vasárnap"];
@@ -311,7 +311,7 @@ document.addEventListener("click", e => {
 });
 document.addEventListener("keydown", e => { if (e.key === "Escape") closeModal(); });
 const PICK = { drv: "Mind", car: "Mind" };
-function modal(html) { closeModal(); const m = document.createElement("div"); m.className = "modal"; m.innerHTML = `<div class="sheet"><button class="x">✕</button>${html}</div>`; document.body.appendChild(m); m.querySelectorAll("[data-chart]").forEach(el => drawChart(el, charts[+el.dataset.chart])); }
+function modal(html) { closeModal(); const m = document.createElement("div"); m.className = "modal"; m.innerHTML = `<div class="sheet"><button class="x">✕</button>${html}</div>`; document.body.appendChild(m); mountTables(); m.querySelectorAll("[data-chart]").forEach(el => drawChart(el, charts[+el.dataset.chart])); }
 function closeModal() { document.querySelectorAll(".modal").forEach(m => m.remove()); hideTip(); }
 const facts = arr => `<div class="facts">${arr.map(([l, v, s]) => `<div><small>${l}</small><b>${v}</b>${s ? `<span style="display:block;margin-top:3px">${s}</span>` : ""}</div>`).join("")}</div>`;
 
@@ -469,7 +469,7 @@ const SUB_KI = {};
 SUB_KI.soforok = () => {
   const S = D.kiszallitas.soforok, sel = PICK.drv;
   const ser = (sel === "Mind" ? S.filter(d => D.kiszallitas.sofor_havi[d.nev] && d.cim > 100) : S.filter(d => d.nev === sel));
-  return `<h2 class="tt">👷 Sofőrök</h2><p class="lead">A CloudERP-ben sofőrcímkével jelölt, teljesített rendelések alapján (a címkézetlen kiszállítások itt nem látszanak). Bökj egy sofőrre!</p>
+  return `<h2 class="tt">👷 Sofőrök</h2><p class="lead">A CloudERP-ben sofőrcímkével jelölt, teljesített rendelések alapján (a címke nélküli kiszállítások itt nem látszanak). Bökj egy sofőrre!</p>
   <div class="drv">${S.map(d => `<div class="card" data-open="drv:${esc(d.nev)}">
     <div class="nm"><span class="dot" style="background:${DRV_COL[d.nev] || C.violet}"></span>${esc(d.nev)}</div>
     <div class="facts" style="grid-template-columns:1fr 1fr;margin:8px 0 0">
@@ -482,6 +482,7 @@ SUB_KI.soforok = () => {
   <div class="card" style="margin-top:12px"><h3>Havonta</h3><p class="cap">Kiszállított rendelések sofőrönként — szűrj egy sofőrre:</p>
     <div class="chips">${["Mind", ...S.filter(d => d.cim > 100).map(d => d.nev)].map(n => `<a data-pick="drv=${n}" class="${sel === n ? "on" : ""}">${n}</a>`).join("")}</div>
     ${chart({ type: "line", labels: HO, fy: nf, series: ser.map(d => ({ n: d.nev, c: DRV_COL[d.nev], vals: D.kiszallitas.sofor_havi[d.nev] })) })}
+    <p class="note">Miért ugrik ki Dani júniusa (292 rendelés)? Június végén (jún. 22–28.) Feri és Peti egyetlen rendelésen sem szerepel sofőrként — azon a héten Dani, Ádám és Bence vitte a kiszállítást. Ráadásul júniusban nem volt ünnepnap, májusban kettő is (máj. 1., Pünkösdhétfő).</p>
     <h3 style="margin-top:16px">A hét napjain</h3>
     ${chart({ type: "cols", h: 190, labels: NAPR, tipLabels: NAP, fy: nf, series: ser.map(d => ({ n: d.nev, c: DRV_COL[d.nev], vals: D.kiszallitas.sofor_nap[d.nev] })) })}</div>`;
 };
@@ -502,13 +503,15 @@ SUB_KI.autok = () => {
   <div class="grid g2" style="margin-top:12px">
     ${card("Ki megy a legtöbbet?", "Összes km — rábökve a vidéki km aránya", bars(A.map(a => ({ l: a.tipus, v: a.km, c: CAR_COL[a.tipus], tip: `<b>${a.tipus}</b><br>${nf(a.km)} km<br>ebből Budapesten kívüli célra: ${nf(a.videk_km)} km (${nf(a.videk_km / a.km * 100, 0)}%)`, open: "car:" + a.rendszam })), { dot: 1, f: v => nf(v) + " km" }))}
     ${card("Egy átlagos nap", "Az első indulás és az utolsó érkezés mediánja", bars(A.map(a => ({ l: a.tipus, v: a.erkezes - a.indulas, c: CAR_COL[a.tipus], tip: `<b>${a.tipus}</b><br>indul: ${hhmm(a.indulas)}<br>utolsó érkezés: ${hhmm(a.erkezes)}` })), { dot: 1, f: v => nf(v / 60, 1) + " óra úton" }))}
+    ${card("Csúcssebesség", "A GPS által mért legnagyobb sebesség autónként (rábökve: mikor, hol)", bars(A.map(a => ({ l: a.tipus, v: a.vmax, c: CAR_COL[a.tipus], tip: `<b>${a.tipus}</b><br>${a.vmax_ut.map(u => `${u[4]} km/h · ${u[0]} · ${esc(u[1])} → ${esc(u[2])}`).join("<br>")}`, open: "car:" + a.rendszam })), { dot: 1, f: v => nf(v) + " km/h", max: 200 }))}
+    ${card("Átlagsebesség", "Megtett km ÷ vezetési idő (a dugóval, megállásokkal együtt)", bars(A.map(a => ({ l: a.tipus, v: a.vatl, c: CAR_COL[a.tipus] })), { dot: 1, f: v => nf(v) + " km/h" }))}
     ${card("Rekordnapok", "A flotta legtöbb km-es napjai", bars(fl.top_nap.map(([d, v]) => ({ l: d.replace(/-/g, ". ") + ".", v })), { c: C.gold, f: v => nf(v) + " km" }))}
     ${card("A leghosszabb utak", "Egyetlen út (indulás → érkezés)", `<div class="stack">${A.flatMap(a => a.leghosszabb.map(l => [a, l])).sort((x, y) => y[1][3] - x[1][3]).slice(0, 8).map(([a, l]) => `<div style="display:flex;justify-content:space-between;gap:10px;font-size:14px"><div class="lab" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0"><span class="dot" style="background:${CAR_COL[a.tipus]};margin-right:6px"></span>${esc(l[1])} → ${esc(l[2])} <small>${l[0].replace(/-/g, ". ")}. · ${a.tipus}</small></div><div class="val" style="white-space:nowrap;font-weight:700">${nf(l[3])} km</div></div>`).join("")}</div>`)}
   </div>`;
 };
 SUB_KI.iranyok = () => {
   const K = D.kiszallitas, fl = K.flotta;
-  return `<h2 class="tt">🧭 Címek és irányok</h2><p class="lead">Hova megyünk? Két forrásból: a rendelések szállítási címe (kerület/város), és a GPS szerint hol álltak meg az autók (a raktár és az éjszakai parkolás nélkül).</p>
+  return `<h2 class="tt">🧭 Címek és irányok</h2><p class="lead">Hova megyünk? Két forrásból: a rendelések szállítási címe (kerület/város), és a GPS szerint hol álltak meg az autók (a raktár, az éjszakai parkolás, valamint Gyál és Délegyháza nélkül, mert azok nem kiszállítási célok).</p>
   <div class="grid g2">
     ${card("Budapesti kerületek — rendelések", "Kiszállított rendelések kerületenként (ahol a cím kerületet is megad)", bars(K.keruletek.map(([l, v]) => ({ l, v })), { c: C.blue }))}
     ${card("GPS: hol álltak meg legtöbbször?", `Megállások célterület szerint · Budapesten belül: ${nf(fl.bp_pct, 0)}%`, bars(fl.celok.slice(0, 20).map(([l, v]) => ({ l, v })), { c: C.green }))}
@@ -586,11 +589,23 @@ PAGES.raktar = () => {
   <div class="grid g2" style="margin-top:12px">
     ${card("Készletérték kategóriánként", "", bars(R.kategoriak.slice(0, 10).map(c => ({ l: c[0], v: c[1], sub: c[2] + " cikk" })), { f: ft, c: C.blue }))}
     ${card("Legnagyobb készletérték", "termékenként", bars(R.top.slice(0, 10).map(t => ({ l: t[0], v: t[2], sub: nf(t[1]) + " db", open: "prod:" + t[0] })), { f: ft, c: C.gold }))}
-    ${card("Beragadt pénz — típus szerint", "A készletelemző ágens besorolása", bars(R.beragadt.map(r => ({ l: r[0], v: r[2], sub: r[1] + " cikk" })), { f: ft, c: C.orange }))}
-    ${card("Legtöbb lekötött pénz", "lassan forgó tételek", bars(R.beragadt_top.slice(0, 10).map(r => ({ l: r[0], v: r[1], tip: `<b>${esc(r[0])}</b><br>${ft(r[1])} · ${nf(r[2])} db<br>kifogyásig: ${r[3] == null ? "∞" : nf(r[3]) + " nap"}` })), { f: ft, c: C.pink }))}
+    ${card("Beragadt pénz — típus szerint", "A készletelemző ágens besorolása — bökj rá a termékekért", bars(R.beragadt.map(r => ({ l: r[0], v: r[2], sub: r[1] + " cikk", open: "berag:" + r[0] })), { f: ft, c: C.orange }))}
+    ${card("Legtöbb lekötött pénz", "lassan vagy nem forgó tételek — bökj rá a részletekért", bars(R.beragadt_lista.slice(0, 10).map(r => ({ l: r[0], v: r[3], sub: esc(r[2].split(" — ")[0]), open: "bp:" + r[0] })), { f: ft, c: C.pink }))}
     ${card("Legtöbb termékfajta egy helyen", "lokációnként", bars(L.fajta_top.slice(0, 10).map(([l, v]) => ({ l, v })), { c: C.green, f: v => nf(v) + " féle" }))}
     ${card("A legnehezebb polcok", "becsült súly lokációnként", bars(L.kg_top.slice(0, 10).map(([l, v]) => ({ l, v })), { c: C.violet, f: kg }))}
   </div>
+  <h2 class="tt" style="font-size:24px">🧊 Beragadt termékek — teljes lista</h2>
+  ${card("", "Minden lassan vagy nem forgó termék, amiben pénz áll. Szűrhető besorolásra és beszállítóra, bökj egy sorra a részletekért.", table("berag", {
+    rows: R.beragadt_lista, sort: 2, ph: "Termék, beszállító…", text: r => r[0] + " " + (r[1] || ""), open: r => "bp:" + esc(r[0]),
+    filters: [{ t: "Besorolás", opts: R.beragadt.map(b => b[0]), get: r => r[2] }, { t: "Beszállító", opts: [...new Set(R.beragadt_lista.map(r => r[1]).filter(Boolean))].sort((a, b) => a.localeCompare(b, "hu")), get: r => r[1] }],
+    sum: rows => ` · ${ft(rows.reduce((a, r) => a + r[3], 0))} lekötve`,
+    cols: [
+      { t: "Termék", v: r => r[0], nm: 1, f: r => `${esc(r[0])}<div class="muted2">${esc(r[1] || "")} · ${esc(r[2])}</div>` },
+      { t: "Készlet", n: 1, v: r => r[4], f: r => nf(r[4]) + " db" },
+      { t: "Lekötött", n: 1, v: r => r[3], f: r => ft(r[3]) },
+      { t: "Utolsó eladás", n: 1, v: r => r[6] == null ? 1e9 : r[6], f: r => r[5] ? `${r[6]} napja` : "nem volt" },
+    ],
+  }))}
   <h2 class="tt" style="font-size:24px">🔎 Minden raktárhely</h2>
   ${card("", "", table("loc", {
     rows: L.lista, sort: 1, ph: "Lokáció, pl. R1/D10…", text: r => r[0], open: r => "loc:" + r[0],
@@ -651,9 +666,10 @@ function openDetail(key) {
   if (t === "drv") {
     const d = D.kiszallitas.soforok.find(x => x.nev === id), e = D.kiszallitas.epod.soforok.find(x => x.nev === id), c = DRV_COL[id] || C.violet;
     return modal(`<h3><span class="dot" style="background:${c};margin-right:8px"></span>${esc(id)}</h3>
-      ${d ? facts([["Kiszállított rendelés", nf(d.cim)], ["Áruérték", ft(d.netto)], ["Átlag / rendelés", ft(d.atl)], ["Súly", kg(d.kg)], ["100 e Ft feletti rendelés", nf(d.nagy)], ["Budapesten belül", nf(d.bp_pct, 0) + "%"]]) : ""}
+      ${d ? facts([["Kiszállított rendelés", nf(d.cim)], ["Áruérték", ft(d.netto)], ["Átlag / rendelés", ft(d.atl)], ["Súly", kg(d.kg)], ["200 e Ft feletti rendelés", nf(d.nagy)], ["Kiszállítási nap", nf(d.napok)], ["Budapesten belül", nf(d.bp_pct, 0) + "%"]]) : ""}
       ${d && D.kiszallitas.sofor_havi[id] ? card("Havonta", "", chart({ type: "cols", h: 170, labels: HO, fy: nf, series: [{ n: id, c, vals: D.kiszallitas.sofor_havi[id] }] })) : ""}
       ${d ? `<h3 style="font-size:17px;margin-top:12px">Merre jár? (rendelések címe)</h3>${bars(d.top.filter(t => t[0] !== "Budapest").map(([l, v]) => ({ l, v, c })), {})}` : ""}
+      ${d && d.vevok ? `<h3 style="font-size:17px;margin-top:12px">Akikhez a legtöbbször ment</h3>${bars(d.vevok.map(([l, v]) => ({ l, v, c, open: "cust:" + l })), { f: v => nf(v) + " rend." })}` : ""}
       ${e ? `<h3 style="font-size:17px;margin-top:14px">✍️ ePOD (júl. 24-től)</h3>${facts([["Aláírás", nf(e.n)], ["Aláírt érték", ft(e.osszeg)], ["Készpénz", nf(e.kp) + " db", ft(e.kp_ft)], ["Kártya", nf(e.kartya) + " db"], ["Tipikus aláírási idő", hhmm(e["medián_ora"])]])}
         ${Object.keys(e.autok).length ? `<div class="muted2">Autó a GPS-párosítás szerint: ${Object.entries(e.autok).map(([a, v]) => `${a} (${v})`).join(", ")}</div>` : ""}
         ${e.iranyok.length ? `<h3 style="font-size:17px;margin-top:12px">Hol írták alá? (GPS)</h3>` + bars(e.iranyok.map(([l, v]) => ({ l, v, c })), {}) : ""}` : ""}`);
@@ -661,10 +677,28 @@ function openDetail(key) {
   if (t === "car") {
     const a = D.kiszallitas.autok.find(x => x.rendszam === id), c = CAR_COL[a.tipus];
     return modal(`<h3><span class="dot" style="background:${c};margin-right:8px"></span>${a.tipus} <span class="muted2">${a.rendszam}</span></h3>
-      ${facts([["Megtett út", nf(a.km) + " km"], ["Utak", nf(a.menet)], ["Úton töltött napok", nf(a.napok)], ["Vezetés", nf(a.ora) + " óra"], ["Átlag / nap", nf(a.km_nap) + " km"], ["Rekordnap", nf(a.max_nap[1]) + " km", a.max_nap[0]], ["Tipikus indulás", hhmm(a.indulas)], ["Tipikus utolsó érkezés", hhmm(a.erkezes)]])}
+      ${facts([["Megtett út", nf(a.km) + " km"], ["Utak", nf(a.menet)], ["Úton töltött napok", nf(a.napok)], ["Vezetés", nf(a.ora) + " óra"], ["Átlag / nap", nf(a.km_nap) + " km"], ["Rekordnap", nf(a.max_nap[1]) + " km", a.max_nap[0]], ["Tipikus indulás", hhmm(a.indulas)], ["Tipikus utolsó érkezés", hhmm(a.erkezes)], ["Csúcssebesség", nf(a.vmax) + " km/h"], ["Átlagsebesség", nf(a.vatl) + " km/h"]])}
       ${card("Km havonta", "", chart({ type: "cols", h: 170, labels: HO, fy: nf, ft: v => nf(v) + " km", series: [{ n: a.tipus, c, vals: a.havi }] }))}
       <h3 style="font-size:17px;margin-top:12px">Hol áll meg a legtöbbet?</h3>${bars(a.celok.map(([l, v]) => ({ l, v, c })), {})}
+      <h3 style="font-size:17px;margin-top:12px">Leggyorsabb útjai</h3>${a.vmax_ut.map(l => `<div class="muted2" style="font-size:14px;margin:4px 0">${l[0]} · ${esc(l[1])} → ${esc(l[2])} · <b style="color:var(--text)">${nf(l[4])} km/h</b></div>`).join("")}
       <h3 style="font-size:17px;margin-top:12px">Leghosszabb útjai</h3>${a.leghosszabb.map(l => `<div class="muted2" style="font-size:14px;margin:4px 0">${l[0]} · ${esc(l[1])} → ${esc(l[2])} · <b style="color:var(--text)">${nf(l[3])} km</b></div>`).join("")}`);
+  }
+  if (t === "berag") {
+    const lst = D.raktar.beragadt_lista.filter(r => r[2] === id), b = D.raktar.beragadt.find(x => x[0] === id);
+    const MAG = { "él, de lassú": "Fogy, csak nagyon lassan — a mostani tempóban sokáig tart, mire elfogy.", "halott — egyetlen hónapban volt eladás": "Az elmúlt fél évben csak egyetlen hónapban adtunk el belőle.", "halott — 180 napja nincs eladás": "Fél éve egy darab sem fogyott belőle.", "bizonytalan — kevés adat": "Túl új vagy túl kevés az adat a megítéléshez.", "él, de egy vevőn múlik": "Fogy, de szinte csak egyetlen vevő viszi." };
+    TBL.bm = null; delete TBL.bm;
+    return modal(`<h3>🧊 ${esc(id)}</h3><p class="muted">${MAG[id] || ""}</p>${b ? facts([["Termék", nf(b[1])], ["Lekötött pénz", ft(b[2])]]) : ""}` + table("bm", {
+      rows: lst, sort: 2, lim: 25, ph: "Keresés…", text: r => r[0] + " " + (r[1] || ""), open: r => "bp:" + esc(r[0]),
+      cols: [{ t: "Termék", v: r => r[0], nm: 1, f: r => `${esc(r[0])}<div class="muted2">${esc(r[1] || "")}</div>` }, { t: "Készlet", n: 1, v: r => r[4], f: r => nf(r[4]) + " db" }, { t: "Lekötött", n: 1, v: r => r[3], f: r => ft(r[3]) }, { t: "Utolsó eladás", n: 1, v: r => r[6] == null ? 1e9 : r[6], f: r => r[5] ? `${r[6]} napja` : "nem volt" }],
+    }));
+  }
+  if (t === "bp") {
+    const r = D.raktar.beragadt_lista.find(x => x[0] === id); if (!r) return;
+    const p = P().find(x => x[0] === id);
+    return modal(`<div class="muted2">🧊 ${esc(r[2])}</div><h3>${esc(r[0])}</h3><div class="muted">${esc(r[1] || "")}${p && p[11] ? " · 📍 " + esc(p[11]) : ""}</div>
+      ${facts([["Lekötött pénz", ft(r[3])], ["Készleten", nf(r[4]) + " db"], ["Utolsó eladás", r[5] ? r[5].replace(/-/g, ". ") + "." : "nem volt", r[6] != null ? r[6] + " napja" : ""], ["Eladás (180 nap)", nf(r[7]) + " db"],
+        ["Kifogyásig a mostani tempóban", r[8] == null ? "soha 🙃" : nf(r[8]) + " nap", r[8] > 3650 ? "≈ " + nf(r[8] / 365) + " év" : ""], ["Legnagyobb vevője", r[9] ? esc(r[9]) : "–"]])}
+      ${p ? `<button class="btn ghost" data-open="prod:${esc(p[0])}" style="width:100%">📦 Eladási adatok 2026</button>` : ""}`);
   }
   if (t === "loc") {
     const r = D.raktar.lokaciok.lista.find(x => x[0] === id), lst = P().filter(x => x[11] && x[11].split(", ").includes(id)).sort((a, b) => b[4] - a[4]);
