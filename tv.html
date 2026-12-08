@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>H&T Kvíz 2026 — Eredményjelző</title>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=3">
 <style>
   html, body { overflow: hidden; background: #000; }
   #stage { position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px; transform-origin: center; overflow: hidden;
@@ -85,8 +85,8 @@
 <div id="stage"><canvas class="snow" id="snow"></canvas><div class="scene" id="scene"></div><div id="pause"></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="lib/qrcode.js"></script>
-<script src="questions.js"></script>
-<script src="common.js"></script>
+<script src="questions.js?v=3"></script>
+<script src="common.js?v=3"></script>
 <script>
 const $s = document.getElementById("scene"), $stage = document.getElementById("stage");
 function fit() { const k = Math.min(innerWidth / 1920, innerHeight / 1080); $stage.style.transform = `translate(-50%,-50%) scale(${k})`; }
