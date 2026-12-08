@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#070b18">
 <title>H&T Karácsonyi Kvíz 2026</title>
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=4">
 <style>
   body { overscroll-behavior: none; }
   #app { position: relative; z-index: 1; min-height: 100dvh; max-width: 560px; margin: 0 auto; padding: max(16px, env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; }
@@ -57,6 +57,14 @@
   .overlay .big { font-size: 140px; line-height: 1; color: var(--gold); text-shadow: 0 8px 40px rgba(245,197,66,.6); }
   .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .stats .card { padding: 14px; } .stats b { font-size: 28px; display: block; }
+  .sugg { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .sugg button { padding: 10px 14px; border-radius: 12px; background: rgba(245,197,66,.14); border: 1.5px solid rgba(245,197,66,.45); color: var(--gold2); font-weight: 800; font-size: 16px; }
+  .mrow { display: grid; grid-template-columns: 56px 1fr; gap: 10px; align-items: center; padding: 10px; border-radius: 14px; background: rgba(255,255,255,.05); margin-top: 10px; }
+  .mrow img { width: 56px; height: 56px; object-fit: contain; background: #fff; border-radius: 10px; }
+  .mrow .ph { width: 56px; height: 56px; border-radius: 10px; background: rgba(255,255,255,.08); display: grid; place-items: center; font-size: 26px; }
+  .mrow b { display: block; font-size: 15px; margin-bottom: 6px; }
+  .mrow select { font-size: 17px; padding: 10px 12px; }
+  .mrow.ok { outline: 2px solid var(--green); } .mrow.no { outline: 2px solid var(--red); }
   .unit { position: absolute; right: 16px; top: 50%; transform: translateY(-50%); color: var(--muted); font-weight: 700; pointer-events: none; }
 </style>
 </head>
@@ -65,8 +73,8 @@
 <div id="app"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>if(!window.supabase){document.body.insertAdjacentHTML("beforeend","<p style=\"position:relative;z-index:9;padding:30px;text-align:center\">⚠️ Nem töltődött be a kapcsolat-könyvtár. Frissítsd az oldalt, vagy kapcsold ki a reklámblokkolót.</p>")}</script>
-<script src="questions.js?v=3"></script>
-<script src="common.js?v=3"></script>
+<script src="questions.js?v=4"></script>
+<script src="common.js?v=4"></script>
 <script>
 snow(document.getElementById("snow"), 60);
 const $app = document.getElementById("app");
@@ -193,6 +201,9 @@ function rulesCard() {
     <li><b>30 kérdés</b>, kérdésenként <b>1 perc</b>. Mindenki a saját tempójában halad.</li>
     <li><b>Tudáskérdés:</b> írd be a választ! Elsőre <b>${RULES.typed[0]}</b> + gyorsasági bónusz (max ${RULES.speedMax}), másodikra <b>${RULES.typed[1]}</b>.</li>
     <li>Ha nem tudod: <b>„Kérem a 6 opciót”</b> — elsőre <b>${RULES.options[0]}</b>, másodikra <b>${RULES.options[1]}</b>.</li>
+    <li><b>Lokációs kérdésnél</b> elég elkezdeni pötyögni (pl. „C50”), és kiválasztod a listából.</li>
+    <li><b>Választós kérdés:</b> egy bökés, egy esély — általában ${60} pont.</li>
+    <li><b>Párosítós kérdés:</b> minden jó pár ${RULES.pairPts} pont.</li>
     <li><b>Tippkérdés:</b> egy szám, egy próba. 10%-on belül ${RULES.tippBands[0].pts}, 25%-on belül ${RULES.tippBands[1].pts}, 50%-on belül ${RULES.tippBands[2].pts} pont, a legközelebbi +${RULES.tippClosest}. A végén derül ki!</li>
     <li><b>Sorozat:</b> 5 elsőre beírt jó válasz egymás után +${RULES.streak[0].bonus}, 10 egymás után +${RULES.streak[1].bonus}.</li>
     <li><b>Duplázó:</b> egyszer bekapcsolhatod — dupla pont, de ha 0 lesz belőle, ${RULES.doubleFail}.</li>
@@ -256,7 +267,7 @@ function renderCountdown() {
 // ---------- játék ----------
 const ORDER = QUESTIONS.map(q => q.id);
 function currentQ() { if (!st || st.finished) return null; return qById(ORDER[st.idx]); }
-function liveScore() { return QUESTIONS.reduce((s, q) => s + (q.type === "tudas" ? (st.q[q.id].points || 0) : 0), 0) + st.streakBonus + Number((me && me.override_pts) || 0); }
+function liveScore() { return QUESTIONS.reduce((s, q) => s + (q.type !== "tipp" ? (st.q[q.id].points || 0) : 0), 0) + st.streakBonus + Number((me && me.override_pts) || 0); }
 function doneCount() { return QUESTIONS.filter(q => st.q[q.id].done).length; }
 
 function renderPlay() {
@@ -279,7 +290,7 @@ function renderPlay() {
       ${st.skipped.length ? `<div class="barlbl"><span>⏭️ Kihagyva: ${st.skipped.length}</span><span></span></div>` : ""}
     </div>
     <div class="card qcard fadein" id="qc">
-      <div class="qmeta"><span class="pill ${isTipp ? "tag-tipp" : "tag-tudas"}">${isTipp ? "🎯 TIPP" : "🧠 TUDÁS"}</span>${s.doubled ? `<span class="pill" style="color:var(--gold)">✖️2 DUPLÁZÓ</span>` : ""}</div>
+      <div class="qmeta"><span class="pill ${isTipp ? "tag-tipp" : "tag-tudas"}">${({ tipp: "🎯 TIPP", tudas: "🧠 TUDÁS", valaszt: "👆 VÁLASZTÓS", parosit: "🧩 PÁROSÍTÓS" })[q.type]}</span>${s.doubled ? `<span class="pill" style="color:var(--gold)">✖️2 DUPLÁZÓ</span>` : ""}</div>
       <div class="qtext">${esc(q.q)}</div>
       ${q.img ? `<img src="${q.img}" alt="" style="display:block;margin:14px auto 0;max-height:170px;max-width:100%;border-radius:14px;background:#fff;padding:6px">` : ""}
       ${!started && canDouble ? `<div class="dbl ${s.armed ? "on" : ""}" id="dbl"><span>🃏 Duplázó joker ${st.doubleUsed ? "" : "(1×)"}</span><span class="switch"></span></div>` : ""}
@@ -302,6 +313,22 @@ function renderBody(q) {
     inp.oninput = () => { const d = inp.value.replace(/[^\d]/g, ""); inp.value = d ? Number(d).toLocaleString("hu-HU") : ""; };
     const send = () => { const v = inp.value.replace(/[^\d]/g, ""); if (!v) return; submitTipp(q, Number(v)); };
     document.getElementById("send").onclick = send; inp.onkeydown = e => { if (e.key === "Enter") send(); };
+  } else if (q.type === "valaszt") {
+    body.innerHTML = `<div class="hint" style="margin-top:12px;text-align:left">Egy próbád van · ${q.points || 60} pont</div>
+      <div class="opts">${q.options.map((o, i) => `<button class="opt" data-i="${i}">${String.fromCharCode(65 + i)}. ${esc(o)}</button>`).join("")}</div>
+      ${skipBtn ? `<div class="actions">${skipBtn}</div>` : ""}`;
+    body.querySelectorAll(".opt").forEach(b => b.onclick = () => submitChoice(q, Number(b.dataset.i), b));
+  } else if (q.type === "parosit") {
+    const ch = shuffled(q.choices, q.id);
+    body.innerHTML = `<div class="hint" style="margin-top:12px;text-align:left">Minden jó pár ${RULES.pairPts} pont · egyszer küldheted be</div>
+      ${q.pairs.map((p, i) => `<div class="mrow" id="mr${i}">${p.img ? `<img src="${p.img}" alt="">` : `<span class="ph">📦</span>`}<div><b>${esc(p.left)}</b>
+        <select data-i="${i}"><option value="">— válassz —</option>${ch.map(c => `<option>${esc(c)}</option>`).join("")}</select></div></div>`).join("")}
+      <div class="actions"><button class="btn" id="send">Beküldöm 🧩</button>${skipBtn}</div>`;
+    document.getElementById("send").onclick = () => {
+      const vals = [...body.querySelectorAll("select")].map(x => x.value);
+      if (vals.some(v => !v)) { fb("Mindegyikhez válassz valamit!", "bad"); return; }
+      submitMatch(q, vals);
+    };
   } else if (!s.usedOptions) {
     const left = 2 - s.typed.length;
     body.innerHTML = (left > 0 ? `<div style="margin-top:16px"><input id="ans" autocomplete="off" autocapitalize="off" placeholder="Írd be a választ…"></div>
@@ -309,6 +336,16 @@ function renderBody(q) {
       `<div class="actions">${left > 0 ? `<button class="btn" id="send">Beküldöm ✍️</button>` : ""}
        <div class="row2"><button class="btn ghost" id="opts">🔢 Kérem a 6 opciót</button>${skipBtn || `<span></span>`}</div></div>`;
     const inp = document.getElementById("ans");
+    if (inp && q.loc) {
+      inp.placeholder = "Kezdd el pötyögni, pl. C50 vagy GGG…";
+      inp.insertAdjacentHTML("afterend", `<div class="sugg" id="sugg"></div>`);
+      const sg = document.getElementById("sugg");
+      const key = v => norm(v).replace(/ /g, "").replace(/^r1/, "");
+      const upd = () => { const k = key(inp.value); const list = k ? LOCATIONS.filter(l => key(l).includes(k)).slice(0, 8) : [];
+        sg.innerHTML = list.map(l => `<button type="button">${esc(l)}</button>`).join("");
+        sg.querySelectorAll("button").forEach(b => b.onclick = () => { inp.value = b.textContent; sg.innerHTML = ""; inp.focus(); }); };
+      inp.addEventListener("input", upd);
+    }
     if (inp) { inp.focus(); const send = () => inp.value.trim() && submitTyped(q, inp.value.trim()); document.getElementById("send").onclick = send; inp.onkeydown = e => { if (e.key === "Enter") send(); }; }
     document.getElementById("opts").onclick = () => { s.usedOptions = true; commitDouble(s); saveSt(); renderBody(q); };
   } else {
@@ -355,6 +392,21 @@ function submitOpt(q, i, btn) {
   if (s.opts.length >= 2) return complete(q, "wrong", s.doubled ? RULES.doubleFail : 0, false);
   renderBody(q); fb("❌ Nem ez — még egy próba!", "bad");
 }
+function shuffled(arr, seed) { const a = [...arr]; let h = 0; for (const c of seed + me.id) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  for (let i = a.length - 1; i > 0; i--) { h = (h * 1103515245 + 12345) >>> 0; const j = h % (i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function submitChoice(q, i, btn) {
+  if (busy) return; const s = st.q[q.id]; commitDouble(s); s.opts.push(i);
+  const ok = i === q.correct; btn.classList.add(ok ? "good" : "bad");
+  let pts = ok ? (q.points || 60) : 0; if (s.doubled) pts = ok ? pts * 2 : RULES.doubleFail;
+  complete(q, ok ? "correct" : "wrong", pts, false);
+}
+function submitMatch(q, vals) {
+  if (busy) return; const s = st.q[q.id]; commitDouble(s);
+  let good = 0; vals.forEach((v, i) => { const ok = v === q.pairs[i].right; if (ok) good++; const r = document.getElementById("mr" + i); if (r) r.classList.add(ok ? "ok" : "no"); });
+  s.match = vals; s.good = good;
+  let pts = good * RULES.pairPts; if (s.doubled) pts = pts > 0 ? pts * 2 : RULES.doubleFail;
+  complete(q, good === q.pairs.length ? "correct" : good ? "partial" : "wrong", pts, false);
+}
 function submitTipp(q, v) {
   if (busy) return; const s = st.q[q.id]; commitDouble(s); s.tipp = v;
   complete(q, "tipp", 0, false);
@@ -367,7 +419,7 @@ function timeout(q) {
 
 async function complete(q, status, pts, firstTyped, isTimeout) {
   busy = true;
-  const s = st.q[q.id]; s.done = true; s.points = q.type === "tudas" ? pts : 0; s.status = status;
+  const s = st.q[q.id]; s.done = true; s.points = q.type !== "tipp" ? pts : 0; s.status = status;
   const n = ORDER.indexOf(q.id) + 1;
   let streakMsg = "";
   if (q.type === "tudas") {
@@ -381,12 +433,15 @@ async function complete(q, status, pts, firstTyped, isTimeout) {
   saveSt();
   // visszajelzés
   if (q.type === "tipp") fb(isTimeout ? "⏱️ Lejárt az idő — nincs tipp." : "🎯 Tipp rögzítve! A végén kiderül…", isTimeout ? "bad" : "good");
+  else if (q.type === "parosit") fb(`🧩 ${s.good}/${q.pairs.length} jó pár · ${pts >= 0 ? "+" : ""}${pts}`, s.good ? "good" : "bad");
   else if (status === "correct") { fb(`✅ Jó válasz! +${pts}${streakMsg ? "  " + streakMsg : ""}`, "good"); if (firstTyped) confetti(streakMsg ? 120 : 40); }
   else fb(isTimeout ? `⏱️ Lejárt az idő${pts < 0 ? ` (${pts})` : ""}` : `💥 Nem sikerült${pts < 0 ? ` (${pts})` : ""}`, "bad");
   document.querySelectorAll("#body button, #body input").forEach(b => b.disabled = true);
   const sc = document.getElementById("sc"); if (sc) sc.textContent = fmt(liveScore());
   // mentés
   const row = { player_id: me.id, q_id: q.id, kind: q.type, status, attempts: [...s.typed.map(t => ({ mode: "text", value: t.v, ok: t.ok })), ...s.opts.map(i => ({ mode: "opt", value: q.options[i], ok: false }))].concat(status === "correct" && s.usedOptions ? [{ mode: "opt", value: q.options[q.correct], ok: true }] : []),
+    ...(q.type === "parosit" ? { attempts: (s.match || []).map((v, i) => ({ mode: "pair", value: q.pairs[i].left + " → " + v, ok: v === q.pairs[i].right })) } : {}),
+    ...(q.type === "valaszt" ? { attempts: s.opts.map(i => ({ mode: "opt", value: q.options[i], ok: i === q.correct })) } : {}),
     used_options: s.usedOptions, doubled: s.doubled, first_typed: !!firstTyped, points: s.points, speed_bonus: s.speedBonus || 0,
     tipp_value: q.type === "tipp" ? (s.tipp ?? null) : null, time_ms: Math.round(s.elapsed), updated_at: new Date().toISOString() };
   const nextIdx = findNext();
@@ -407,7 +462,7 @@ async function saveRemote(row, upd, q, n, status, firstTyped, streakMsg) {
     if (!a.error && !b.error) break;
     await new Promise(r => setTimeout(r, 800 * (i + 1)));
   }
-  const ev = q.type === "tipp" ? `🎯 Valaki tippelt a ${n}. kérdésre` : status === "correct" ? (firstTyped ? `✅ Valaki a ${n}. kérdésnél — elsőre!` : `☑️ Valaki a ${n}. kérdésnél — nem elsőre`) : `❌ Valaki a ${n}. kérdésnél — nem sikerült`;
+  const ev = q.type === "tipp" ? `🎯 Valaki tippelt a ${n}. kérdésre` : q.type === "parosit" ? `🧩 Valaki párosított a ${n}. kérdésnél — ${st.q[q.id].good || 0}/${q.pairs.length}` : q.type === "valaszt" ? (status === "correct" ? `✅ Valaki eltalálta a ${n}. kérdést` : `❌ Valaki mellényúlt a ${n}. kérdésnél`) : status === "correct" ? (firstTyped ? `✅ Valaki a ${n}. kérdésnél — elsőre!` : `☑️ Valaki a ${n}. kérdésnél — nem elsőre`) : `❌ Valaki a ${n}. kérdésnél — nem sikerült`;
   pushEvent(ev, status);
   if (streakMsg) pushEvent(`🔥 Valaki ${st.streak}-ös sorozatban van!`, "streak");
   if (upd.finished_at) pushEvent(`🏁 Valaki végzett!`, "finish");

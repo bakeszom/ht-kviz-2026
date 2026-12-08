@@ -18,6 +18,7 @@ window.RULES = {
   streak: [{ at: 5, bonus: 100 }, { at: 10, bonus: 300 }],
   tippBands: [{ pct: 0.10, pts: 100 }, { pct: 0.25, pts: 60 }, { pct: 0.50, pts: 30 }],
   tippClosest: 50,
+  pairPts: 25,
   betWinner: 100, betLast: 80, betScore: 60,
 };
 
@@ -59,6 +60,7 @@ function tokenOk(need, toks, joined) {
   const tol = need.length >= 8 ? 2 : need.length >= 4 ? 1 : 0;
   return toks.some(t => lev(t, need) <= tol || (need.length >= 4 && t.length > need.length && lev(t.slice(0, need.length), need) <= tol));
 }
+window.norm = norm;
 window.checkTyped = function (q, input) {
   const s = norm(input);
   if (!s) return false;
@@ -90,7 +92,7 @@ window.computeResults = function (players, answers) {
   const byP = {}; active.forEach(p => byP[p.id] = { p, quiz: 0, tipp: 0, closest: 0, bets: 0, streak: p.streak_bonus || 0, tippDetail: {} });
   answers.forEach(a => {
     const r = byP[a.player_id]; if (!r) return;
-    if (a.kind === "tudas") r.quiz += a.points || 0;
+    if (a.kind !== "tipp") r.quiz += a.points || 0;
   });
   const tippQs = QUESTIONS.filter(q => q.type === "tipp");
   const tippReveal = [];
