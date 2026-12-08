@@ -165,7 +165,7 @@ function renderJoin() {
     if (error) { document.getElementById("err").textContent = "Hiba: " + (error.message || error.code || "ismeretlen") + " — próbáld újra."; document.getElementById("go").disabled = false; return; }
     me = data; localStorage.setItem(LS_ME, JSON.stringify({ id: me.id })); loadSt(); lastExtra = 0; screen = ""; await poll();
   };
-  document.getElementById("go").onclick = go; nm.onkeydown = e => e.key === "Enter" && go();
+  document.getElementById("go").onclick = go; nm.onkeydown = e => { if (e.key === "Enter") go(); };
 }
 
 function renderKicked() { $app.innerHTML = `<div class="center"><div class="result">🚪</div><h2>A játékmester kiléptetett.</h2><p class="muted">Ha tévedés, szólj Ádámnak.</p></div>`; }
@@ -301,7 +301,7 @@ function renderBody(q) {
     const inp = document.getElementById("ans");
     inp.oninput = () => { const d = inp.value.replace(/[^\d]/g, ""); inp.value = d ? Number(d).toLocaleString("hu-HU") : ""; };
     const send = () => { const v = inp.value.replace(/[^\d]/g, ""); if (!v) return; submitTipp(q, Number(v)); };
-    document.getElementById("send").onclick = send; inp.onkeydown = e => e.key === "Enter" && send();
+    document.getElementById("send").onclick = send; inp.onkeydown = e => { if (e.key === "Enter") send(); };
   } else if (!s.usedOptions) {
     const left = 2 - s.typed.length;
     body.innerHTML = (left > 0 ? `<div style="margin-top:16px"><input id="ans" autocomplete="off" autocapitalize="off" placeholder="Írd be a választ…"></div>
@@ -309,7 +309,7 @@ function renderBody(q) {
       `<div class="actions">${left > 0 ? `<button class="btn" id="send">Beküldöm ✍️</button>` : ""}
        <div class="row2"><button class="btn ghost" id="opts">🔢 Kérem a 6 opciót</button>${skipBtn || `<span></span>`}</div></div>`;
     const inp = document.getElementById("ans");
-    if (inp) { inp.focus(); const send = () => inp.value.trim() && submitTyped(q, inp.value.trim()); document.getElementById("send").onclick = send; inp.onkeydown = e => e.key === "Enter" && send(); }
+    if (inp) { inp.focus(); const send = () => inp.value.trim() && submitTyped(q, inp.value.trim()); document.getElementById("send").onclick = send; inp.onkeydown = e => { if (e.key === "Enter") send(); }; }
     document.getElementById("opts").onclick = () => { s.usedOptions = true; commitDouble(s); saveSt(); renderBody(q); };
   } else {
     body.innerHTML = `<div class="hint" style="margin-top:12px;text-align:left">${s.opts.length ? `Még egy próba: ${RULES.options[1]} pont` : `Elsőre ${RULES.options[0]} pont`}</div>

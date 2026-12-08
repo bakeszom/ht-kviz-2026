@@ -36,7 +36,7 @@ function gate() {
   $app.innerHTML = `<div class="card" style="max-width:380px;margin:80px auto;text-align:center"><h1 class="display gold">Játékmester</h1>
     <input id="pin" type="password" inputmode="numeric" placeholder="PIN" style="margin:16px 0"><button class="btn" id="go">Belépés</button><p class="warn" id="e"></p></div>`;
   const go = () => { if (document.getElementById("pin").value === CFG.ADMIN_PIN) { sessionStorage.setItem("htkviz_admin", "1"); start(); } else document.getElementById("e").textContent = "Rossz PIN."; };
-  document.getElementById("go").onclick = go; document.getElementById("pin").onkeydown = e => e.key === "Enter" && go();
+  document.getElementById("go").onclick = go; document.getElementById("pin").onkeydown = e => { if (e.key === "Enter") go(); };
 }
 
 async function start() { await syncClock(); await refresh(); setInterval(refresh, 2000); setInterval(drawClock, 500); }
