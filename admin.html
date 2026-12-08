@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>H&T Kvíz 2026 — Játékmester</title>
-<link rel="stylesheet" href="style.css?v=10">
+<link rel="stylesheet" href="style.css?v=11">
 <style>
   #app { max-width: 1100px; margin: 0 auto; padding: 20px 16px 60px; position: relative; z-index: 1; }
   h1 { font-size: 40px; margin: 0; } h2 { font-size: 22px; margin: 0 0 12px; }
@@ -25,8 +25,9 @@
 <body>
 <div id="app"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="questions.js?v=10"></script>
-<script src="common.js?v=10"></script>
+<script src="questions.js?v=11"></script>
+<script src="common.js?v=11"></script>
+<script src="stats-data.js?v=11"></script>
 <script>
 const $app = document.getElementById("app");
 let game = null, players = [], answers = [], timer = null;
@@ -41,13 +42,28 @@ function gate() {
 
 async function start() { await syncClock(); await refresh(); setInterval(refresh, 2000); setInterval(drawClock, 500); }
 
+let statsOpen = false;
 async function refresh() {
-  [game, players, answers] = await Promise.all([loadGame(), loadPlayers(), loadAnswers()]);
+  let sk;
+  [game, players, answers, sk] = await Promise.all([loadGame(), loadPlayers(), loadAnswers(), sb.from("kviz_events").select("id").eq("kind", "statskey").limit(1)]);
+  statsOpen = !!(sk && sk.data && sk.data.length);
   // automatikus indulás, ha mindenki kész
   const act = players.filter(p => !p.kicked);
   if (game.phase === "ready" && act.length && act.every(p => p.ready)) await go();
   draw();
 }
+// Statisztikák feloldása: a jelszó nincs a kódban, a játékmester írja be
+async function statsUnlock() {
+  const pw = prompt("Statisztika-jelszó:"); if (!pw) return;
+  try {
+    const E = window.STATS_ENC, b = x => Uint8Array.from(atob(x), c => c.charCodeAt(0));
+    const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pw.trim()), "PBKDF2", false, ["deriveKey"]);
+    const key = await crypto.subtle.deriveKey({ name: "PBKDF2", salt: b(E.s), iterations: 150000, hash: "SHA-256" }, base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+    await crypto.subtle.decrypt({ name: "AES-GCM", iv: b(E.i) }, key, b(E.d));
+  } catch (e) { alert("❌ Nem jó a jelszó."); return; }
+  await sb.from("kviz_events").insert({ text: pw.trim(), kind: "statskey" }); await refresh();
+}
+async function statsLock() { if (!confirm("Lezárod a statisztikákat? (Akinél már megnyílt, annál a telefonon megmarad.)")) return; await sb.from("kviz_events").delete().eq("kind", "statskey"); await refresh(); }
 const setGame = patch => sb.from("kviz_game").update({ ...patch, updated_at: new Date().toISOString() }).eq("id", 1);
 
 async function askReady() { await setGame({ phase: "ready" }); await refresh(); }
@@ -116,8 +132,9 @@ function draw() {
         ${game.phase === "running" ? (game.paused ? `<button class="btn green" onclick="resume()">▶️ Folytatás</button>` : `<button class="btn" onclick="pause()">⏸️ Szünet mindenkinek</button>`) : ""}
         ${game.phase === "running" ? `<button class="btn ${allDone ? "green" : "ghost"}" onclick="${allDone ? "reveal()" : "confirm('Még nem végzett mindenki. Mégis indítod az eredményhirdetést?') && reveal()"}">🏆 Eredmények</button>` : ""}
         ${game.phase === "reveal" ? `<button class="btn ghost" onclick="reveal()">🔁 Animáció újra</button>` : ""}
+        ${statsOpen ? `<button class="btn ghost" onclick="statsLock()">🔒 Statisztikák lezárása</button>` : `<button class="btn ${game.phase === "reveal" ? "green" : "ghost"}" onclick="statsUnlock()">🔓 Statisztikák feloldása</button>`}
         <button class="btn red" onclick="resetAll()">🗑️ Teljes nullázás</button>
-      </div></div></div>
+      </div><div class="small" style="margin-top:8px">📊 Statisztikák: ${statsOpen ? "<b class='ok'>feloldva</b> — a játékosok a kvíz után megnyithatják" : "zárva"} · <a href="stats.html" target="_blank">megnyitás ↗</a></div></div></div>
 
     <div class="card"><h2>Játékosok</h2><table>
       <tr><th>Név</th><th>Kész</th><th>Fogadás</th><th>Kérdés</th><th>Pont (élő)</th><th>Sorozat</th><th>Végzett</th><th></th></tr>

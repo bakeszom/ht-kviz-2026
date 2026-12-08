@@ -1,0 +1,680 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>H&T 2026 számokban 📊</title>
+<link rel="stylesheet" href="style.css?v=11">
+<style>
+  body { min-height: 100%; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 0 14px 80px; position: relative; z-index: 1; }
+  header.top { display: flex; align-items: center; gap: 12px; padding: 16px 0 8px; }
+  header.top h1 { margin: 0; font-size: 34px; line-height: 1; }
+  header.top .sub { color: var(--muted); font-size: 13px; }
+  .back { color: var(--muted); text-decoration: none; font-weight: 700; font-size: 14px; padding: 8px 10px; border-radius: 10px; background: var(--panel); border: 1px solid var(--line); }
+  nav.tabs { position: sticky; top: 0; z-index: 20; display: flex; gap: 6px; overflow-x: auto; padding: 10px 14px; margin: 0 -14px 6px;
+    background: rgba(7,11,24,.86); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); scrollbar-width: none; }
+  nav.tabs::-webkit-scrollbar { display: none; }
+  nav.tabs a, .chips a { flex: none; white-space: nowrap; text-decoration: none; color: var(--text); font-weight: 700; font-size: 15px;
+    padding: 9px 14px; border-radius: 999px; background: var(--panel); border: 1px solid var(--line); cursor: pointer; user-select: none; }
+  nav.tabs a.on { background: linear-gradient(180deg, var(--gold2), var(--gold)); color: #1b1300; border-color: transparent; }
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; margin: 4px 0 12px; }
+  .chips a { font-size: 14px; padding: 7px 12px; }
+  .chips a.on { background: #24305c; border-color: var(--gold); color: var(--gold2); }
+  h2.tt { font-family: Bangers, Figtree; font-weight: 400; letter-spacing: .04em; font-size: 30px; margin: 18px 0 4px; }
+  .lead { color: var(--muted); margin: 0 0 14px; font-size: 15px; }
+  .grid { display: grid; gap: 12px; }
+  .g2 { grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); }
+  .kpis { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); }
+  .kpi { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 14px; cursor: default; position: relative; }
+  .kpi[data-go] { cursor: pointer; }
+  .kpi[data-go]:hover { border-color: rgba(245,197,66,.5); }
+  .kpi .l { color: var(--muted); font-size: 13px; font-weight: 600; }
+  .kpi .v { font-size: 26px; font-weight: 900; margin: 4px 0 2px; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+  .kpi .s { color: var(--muted); font-size: 12.5px; }
+  .hero { display: grid; gap: 12px; grid-template-columns: 1.3fr 1fr; align-items: stretch; margin-bottom: 12px; }
+  @media (max-width: 760px) { .hero { grid-template-columns: 1fr; } header.top h1 { font-size: 28px; } .kpi .v { font-size: 21px; } .kpis { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); } }
+  .hero .big { font-family: Bangers, Figtree; font-size: clamp(54px, 11vw, 96px); line-height: .95; color: var(--gold); letter-spacing: .02em; }
+  .d { display: inline-flex; align-items: center; gap: 3px; font-weight: 800; font-size: 12.5px; padding: 2px 8px; border-radius: 999px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .d.up { background: rgba(47,191,113,.16); color: #6fe3a6; }
+  .d.dn { background: rgba(230,103,103,.16); color: #ff9c9c; }
+  .d.eq { background: var(--panel); color: var(--muted); }
+  .card h3 { margin: 0 0 2px; font-size: 18px; }
+  .card .cap { color: var(--muted); font-size: 13px; margin: 0 0 12px; }
+  .bars { display: grid; grid-template-columns: minmax(80px, 38%) 1fr auto; gap: 7px 10px; align-items: center; font-size: 14px; }
+  .bar { display: contents; }
+  .stack { display: grid; gap: 10px; grid-template-columns: minmax(0, 1fr); }
+  .bar[data-open] { cursor: pointer; }
+  .bar[data-open]:hover .lab { color: var(--gold2); }
+  .bar .lab { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .bar .lab small { color: var(--muted); }
+  .bar .trk { height: 14px; background: rgba(255,255,255,.05); border-radius: 0 4px 4px 0; position: relative; overflow: hidden; }
+  .bar .fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 0 4px 4px 0; }
+  .bar .fill.prev { top: auto; height: 3px; bottom: 0; background: rgba(255,255,255,.38) !important; }
+  .bar .val { font-variant-numeric: tabular-nums; font-weight: 700; text-align: right; white-space: nowrap; font-size: 13.5px; }
+  .legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 13px; color: var(--muted); margin: 0 0 8px; }
+  .legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+  .chart { width: 100%; position: relative; }
+  .chart svg { display: block; width: 100%; overflow: visible; }
+  .chart text { fill: var(--muted); font-size: 11.5px; font-family: Figtree; }
+  #tip { position: fixed; z-index: 100; pointer-events: none; background: #182148; border: 1px solid rgba(255,255,255,.18); border-radius: 10px; padding: 8px 10px;
+    font-size: 13px; box-shadow: 0 10px 30px rgba(0,0,0,.4); max-width: 280px; display: none; line-height: 1.35; }
+  #tip b { font-variant-numeric: tabular-nums; }
+  #tip .sw { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; }
+  .tblbar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+  .grid > *, .card, .kpi { min-width: 0; }
+  .bar .lab { min-width: 0; }
+  .ml { display: grid; gap: 8px; }
+  .ml > div { padding: 10px 12px; border-radius: 12px; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.06); }
+  .ml > div[data-open] { cursor: pointer; }
+  .ml .kv { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 6px; font-size: 13px; }
+  .ml .kv span { white-space: nowrap; }
+  .ml .kv small { color: var(--muted); margin-right: 3px; }
+  .tblbar input, .tblbar select { min-width: 0; max-width: 100%; font-size: 15px; padding: 10px 12px; border-radius: 12px; width: auto; flex: 1 1 180px; }
+  .tblwrap { overflow-x: auto; margin: 0 -4px; }
+  table.t { width: 100%; border-collapse: collapse; font-size: 14px; }
+  table.t th { text-align: left; color: var(--muted); font-weight: 700; font-size: 12.5px; padding: 8px 6px; border-bottom: 1px solid var(--line); white-space: nowrap; cursor: pointer; user-select: none; position: sticky; top: 0; }
+  table.t th.n, table.t td.n { text-align: right; font-variant-numeric: tabular-nums; }
+  table.t th.on { color: var(--gold2); }
+  table.t td { padding: 8px 6px; border-bottom: 1px solid rgba(255,255,255,.06); vertical-align: top; }
+  table.t tr[data-open] { cursor: pointer; }
+  table.t tr[data-open]:hover td { background: rgba(255,255,255,.04); }
+  table.t td.nm { max-width: 420px; }
+  .more { margin-top: 10px; text-align: center; }
+  .more button { background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 12px; padding: 10px 16px; font-weight: 700; }
+  .muted2 { color: var(--muted); font-size: 12.5px; }
+  .modal { position: fixed; inset: 0; z-index: 90; background: rgba(3,5,12,.7); display: flex; align-items: flex-end; justify-content: center; }
+  .modal .sheet { background: #10183a; border: 1px solid var(--line); border-radius: 22px 22px 0 0; width: 100%; max-width: 760px; max-height: 88vh; overflow-y: auto; padding: 18px 18px 30px; animation: up .25s ease; }
+  @media (min-width: 800px) { .modal { align-items: center; } .modal .sheet { border-radius: 22px; } }
+  @keyframes up { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+  .sheet .x { float: right; background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 50%; width: 38px; height: 38px; font-size: 18px; }
+  .sheet h3 { font-size: 22px; margin: 4px 44px 4px 0; }
+  .facts { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; margin: 12px 0; }
+  .facts div { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 10px; }
+  .facts small { display: block; color: var(--muted); font-size: 12px; }
+  .facts b { font-size: 18px; font-variant-numeric: tabular-nums; }
+  .fun { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); }
+  .fun .card { position: relative; overflow: hidden; }
+  .fun .ico { font-size: 44px; line-height: 1; }
+  .fun .n { font-family: Bangers, Figtree; font-size: 40px; color: var(--gold); letter-spacing: .03em; margin: 6px 0 2px; }
+  .fun .c { font-weight: 800; font-size: 18px; }
+  .fun p { color: #d4d9ef; margin: 8px 0 10px; font-size: 15px; line-height: 1.45; }
+  .note { font-size: 12.5px; color: var(--muted); border-left: 3px solid var(--gold); padding: 4px 10px; margin: 10px 0; }
+  .lock { max-width: 420px; margin: 12vh auto 0; text-align: center; }
+  .drv { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
+  .drv .card { cursor: pointer; padding: 14px; }
+  .drv .card:hover { border-color: rgba(245,197,66,.5); }
+  .drv .nm { font-size: 22px; font-weight: 900; display: flex; align-items: center; gap: 8px; }
+  .dot { width: 12px; height: 12px; border-radius: 4px; display: inline-block; flex: none; }
+  .tagl { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+  .tagl span { font-size: 12px; padding: 3px 8px; border-radius: 999px; background: rgba(255,255,255,.07); }
+  .heat { display: grid; gap: 2px; font-size: 11px; }
+  .heat div.c { height: 20px; border-radius: 3px; }
+  .heat .hl { color: var(--muted); display: flex; align-items: center; }
+  @media (max-width: 700px) {
+    .bars { grid-template-columns: minmax(0, 1fr) auto; gap: 3px 10px; }
+    .bar .lab { grid-column: 1 / -1; white-space: normal; font-size: 13.5px; margin-top: 5px; line-height: 1.25; contain: inline-size; }
+    .bar .trk { height: 12px; }
+  }
+</style>
+</head>
+<body>
+<canvas class="snow" id="snow"></canvas>
+<div class="wrap" id="app"><div class="lock"><div class="display gold" style="font-size:44px">📊 Betöltés…</div></div></div>
+<div id="tip"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="common.js?v=11"></script>
+<script src="stats-data.js?v=11"></script>
+<script>
+// ================= alap =================
+const $app = document.getElementById("app"), $tip = document.getElementById("tip");
+const C = { blue: "#3987e5", orange: "#d95926", green: "#199e70", gold: "#c98500", pink: "#d55181", violet: "#9085e9", prev: "#6f7899" };
+const CAT = [C.blue, C.orange, C.green, C.gold, C.pink, C.violet];
+const DRV_COL = { Dani: C.blue, Feri: C.orange, Peti: C.green, Viktor: C.gold, "Márk": C.pink, "Ádám": C.violet };
+const CAR_COL = { "Renault Master": C.blue, "Opel Movano": C.orange, "Opel Vivaro": C.green, "Renault Trafic": C.gold };
+const HO = ["jan", "febr", "márc", "ápr", "máj", "jún", "júl", "aug", "szept", "okt", "nov", "dec"];
+const NAP = ["hétfő", "kedd", "szerda", "csütörtök", "péntek", "szombat", "vasárnap"];
+const NAPR = ["H", "K", "Sze", "Cs", "P", "Szo", "V"];
+let D = null;
+const nf = (n, d = 0) => (n == null || isNaN(n)) ? "–" : Number(n).toLocaleString("hu-HU", { minimumFractionDigits: d, maximumFractionDigits: d });
+const ft = n => n == null ? "–" : Math.abs(n) >= 1e9 ? nf(n / 1e9, 2) + " Mrd Ft" : Math.abs(n) >= 1e6 ? nf(n / 1e6, 1) + " M Ft" : nf(n) + " Ft";
+const ftS = n => Math.abs(n) >= 1e9 ? nf(n / 1e9, 2) + " Mrd" : Math.abs(n) >= 1e6 ? nf(n / 1e6, 1) + " M" : Math.abs(n) >= 1e3 ? nf(n / 1e3, 0) + " e" : nf(n);
+const kg = n => n >= 1000 ? nf(n / 1000, n >= 100000 ? 0 : 1) + " t" : nf(n) + " kg";
+const pctTxt = (a, b) => (!b ? null : (a / b - 1) * 100);
+function dl(a, b, unit = "%") {
+  if (b == null || !b) return `<span class="d eq">új</span>`;
+  const p = unit === "pp" ? a - b : (a / b - 1) * 100;
+  const cls = Math.abs(p) < 0.05 ? "eq" : p > 0 ? "up" : "dn";
+  return `<span class="d ${cls}">${p > 0 ? "▲" : p < 0 ? "▼" : "●"} ${p > 0 ? "+" : ""}${nf(p, Math.abs(p) < 10 ? 1 : 0)}${unit === "pp" ? " %pt" : "%"}</span>`;
+}
+const hhmm = m => `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(Math.round(m % 60)).padStart(2, "0")}`;
+
+// ================= feloldás (titkosított adat) =================
+const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+async function decrypt(pw) {
+  const E = window.STATS_ENC;
+  const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveKey"]);
+  const key = await crypto.subtle.deriveKey({ name: "PBKDF2", salt: b64(E.s), iterations: 150000, hash: "SHA-256" }, base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+  const gz = await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64(E.i) }, key, b64(E.d));
+  const txt = await new Response(new Blob([gz]).stream().pipeThrough(new DecompressionStream("gzip"))).text();
+  return JSON.parse(txt);
+}
+async function tryKey(pw) { try { D = await decrypt(pw); try { localStorage.setItem("ht_stats_pw", pw); } catch (e) {} return true; } catch (e) { return false; } }
+async function unlock() {
+  let pw = null; try { pw = localStorage.getItem("ht_stats_pw"); } catch (e) {}
+  if (pw && await tryKey(pw)) return start();
+  try {
+    const r = await sb.from("kviz_events").select("text").eq("kind", "statskey").order("id", { ascending: false }).limit(1);
+    const k = r.data && r.data[0] && r.data[0].text;
+    if (k && await tryKey(k)) return start();
+  } catch (e) {}
+  $app.innerHTML = `<div class="lock card fadein"><div style="font-size:54px">🔒</div>
+    <div class="display gold" style="font-size:40px">Statisztikák</div>
+    <p class="muted">A játékmester a kvíz után oldja fel. Ha tudod a jelszót, írd be:</p>
+    <input id="pw" type="password" placeholder="jelszó" autocomplete="off">
+    <button class="btn" style="width:100%;margin-top:12px" id="go">Feloldás</button>
+    <p class="muted2" id="err" style="margin-top:10px"></p>
+    <button class="btn ghost" style="width:100%;margin-top:6px" onclick="unlock()">🔄 Újrapróbálom (feloldotta már?)</button></div>`;
+  const go = async () => { document.getElementById("err").textContent = "Ellenőrzés…"; if (await tryKey(document.getElementById("pw").value.trim())) start(); else document.getElementById("err").textContent = "❌ Nem jó a jelszó."; };
+  document.getElementById("go").onclick = go;
+  document.getElementById("pw").addEventListener("keydown", e => { if (e.key === "Enter") go(); });
+}
+
+// ================= navigáció =================
+const TABS = [
+  ["attekintes", "🏠 Áttekintés"], ["ertekesites", "💰 Értékesítés"], ["termekek", "📦 Termékek"], ["vevok", "🤝 Vevők"],
+  ["kiszallitas", "🚚 Kiszállítás"], ["beszerzes", "🏭 Beszerzés"], ["raktar", "🗄️ Raktár"], ["iroda", "✉️ Iroda"], ["vicces", "🎉 Vicces"],
+];
+const SUBS = { kiszallitas: [["soforok", "👷 Sofőrök"], ["autok", "🚐 Autók (GPS)"], ["iranyok", "🧭 Címek és irányok"], ["epod", "✍️ ePOD"], ["futar", "📮 Futárok"]] };
+function route() {
+  const [tab, sub] = (location.hash.slice(1) || "attekintes").split("/");
+  return { tab: TABS.some(t => t[0] === tab) ? tab : "attekintes", sub };
+}
+function render() {
+  const { tab, sub } = route();
+  const subs = SUBS[tab];
+  const s = subs ? (subs.some(x => x[0] === sub) ? sub : subs[0][0]) : null;
+  const fromQuiz = new URLSearchParams(location.search).get("from") === "kviz";
+  charts.length = 0;
+  $app.innerHTML = `<header class="top">${fromQuiz ? `<a class="back" href="index.html">← Kvíz</a>` : ""}
+      <div><h1 class="display">H&T 2026 <span class="gold">számokban</span></h1><div class="sub">${D.meta.idoszak} · összevetés: ugyanez az időszak 2025-ben</div></div></header>
+    <nav class="tabs">${TABS.map(t => `<a href="#${t[0]}" class="${t[0] === tab ? "on" : ""}">${t[1]}</a>`).join("")}</nav>
+    ${subs ? `<div class="chips">${subs.map(x => `<a href="#${tab}/${x[0]}" class="${x[0] === s ? "on" : ""}">${x[1]}</a>`).join("")}</div>` : ""}
+    <div id="page" class="fadein">${PAGES[tab](s)}</div>`;
+  const on = document.querySelector("nav.tabs a.on"); if (on) on.scrollIntoView({ inline: "center", block: "nearest" });
+  mountCharts(); mountTables();
+}
+window.addEventListener("hashchange", () => { render(); window.scrollTo({ top: 0 }); });
+
+// ================= építőelemek =================
+const card = (title, cap, body, extra = "") => `<div class="card" ${extra}>${title ? `<h3>${title}</h3>` : ""}${cap ? `<p class="cap">${cap}</p>` : ""}${body}</div>`;
+const kpi = (l, v, s = "", go = "") => `<div class="kpi" ${go ? `data-go="${go}"` : ""}><div class="l">${l}</div><div class="v">${v}</div><div class="s">${s}</div></div>`;
+const legend = items => `<div class="legend">${items.map(([n, c]) => `<span><i style="background:${c}"></i>${n}</span>`).join("")}</div>`;
+// vízszintes sávok: items = [{l, v, p (előző év, opc.), sub, tip, open, c}]
+function bars(items, o = {}) {
+  const max = o.max || Math.max(...items.map(i => Math.max(i.v || 0, i.p || 0)), 1);
+  const f = o.f || nf;
+  return `${o.prevLegend ? legend([["2026", o.c || C.blue], ["2025 (vékony vonal)", "rgba(255,255,255,.38)"]]) : ""}<div class="bars">${items.map(i => `
+    <div class="bar" ${i.open ? `data-open="${esc(i.open)}"` : ""} data-tip="${esc(i.tip || `<b>${esc(i.l)}</b><br>${f(i.v)}${i.p != null ? `<br><span class='muted'>2025: ${f(i.p)}</span>` : ""}`)}">
+      <div class="lab" title="${esc(i.l)}">${o.dot ? `<span class="dot" style="background:${i.c};margin-right:6px"></span>` : ""}${esc(i.l)}${i.sub ? ` <small>${i.sub}</small>` : ""}</div>
+      <div class="trk"><div class="fill" style="width:${Math.max(0.6, (i.v || 0) / max * 100)}%;background:${i.c || o.c || C.blue}"></div>${i.p != null ? `<div class="fill prev" style="width:${Math.max(0, i.p / max * 100)}%"></div>` : ""}</div>
+      <div class="val">${f(i.v)}${i.p != null && o.delta !== false ? " " + dl(i.v, i.p) : ""}</div></div>`).join("")}</div>`;
+}
+
+// ---- SVG diagramok (méretezés a konténerhez, hover tooltip) ----
+const charts = [];
+function chart(spec) { charts.push(spec); return `<div class="chart" data-chart="${charts.length - 1}"></div>`; }
+function mountCharts() { document.querySelectorAll("[data-chart]").forEach(el => drawChart(el, charts[+el.dataset.chart])); }
+let rT; window.addEventListener("resize", () => { clearTimeout(rT); rT = setTimeout(mountCharts, 150); });
+function niceMax(v) { if (v <= 0) return 1; const p = Math.pow(10, Math.floor(Math.log10(v))); const m = v / p; return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 2.5 ? 2.5 : m <= 5 ? 5 : 10) * p; }
+function drawChart(el, sp) {
+  const W = Math.max(280, el.clientWidth), H = sp.h || 230, L = sp.left || 48, R = 10, T = 12, B = 26;
+  const pw = W - L - R, ph = H - T - B, n = sp.labels.length;
+  const all = sp.series.flatMap(s => s.vals.filter(v => v != null));
+  const ymax = niceMax(Math.max(...all, 0) * 1.04);
+  const y = v => T + ph - v / ymax * ph;
+  const fy = sp.fy || ftS;
+  let g = "";
+  for (let i = 0; i <= 4; i++) { const v = ymax * i / 4; g += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="rgba(255,255,255,${i ? .07 : .22})"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end">${fy(v)}</text>`; }
+  const step = pw / n, every = Math.ceil(n / Math.max(4, Math.floor(pw / 42)));
+  sp.labels.forEach((lb, i) => { if (i % every === 0) g += `<text x="${L + step * i + step / 2}" y="${H - 7}" text-anchor="middle">${lb}</text>`; });
+  let marks = "";
+  if (sp.type === "line") {
+    sp.series.forEach(s => {
+      const pts = s.vals.map((v, i) => v == null ? null : [L + step * i + step / 2, y(v)]).filter(Boolean);
+      marks += `<polyline fill="none" stroke="${s.c}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" ${s.dash ? `stroke-dasharray="5 4"` : ""} points="${pts.map(p => p.join(",")).join(" ")}"/>`;
+      pts.forEach(p => marks += `<circle cx="${p[0]}" cy="${p[1]}" r="3.5" fill="${s.c}" stroke="#0f1530" stroke-width="2"/>`);
+    });
+  } else {
+    const k = sp.series.length, gw = step * 0.72, bw = Math.max(2, (gw - (k - 1) * 2) / k);
+    sp.series.forEach((s, si) => s.vals.forEach((v, i) => {
+      if (!v) return; const x = L + step * i + (step - gw) / 2 + si * (bw + 2), yy = y(v), hh = T + ph - yy;
+      const r = Math.min(4, bw / 2, hh);
+      marks += `<path d="M${x},${T + ph} V${yy + r} Q${x},${yy} ${x + r},${yy} H${x + bw - r} Q${x + bw},${yy} ${x + bw},${yy + r} V${T + ph} Z" fill="${s.c}"/>`;
+    }));
+  }
+  el.innerHTML = (sp.series.length > 1 ? legend(sp.series.map(s => [s.n, s.c])) : "") +
+    `<svg viewBox="0 0 ${W} ${H}" height="${H}">${g}${marks}<line class="xh" x1="0" x2="0" y1="${T}" y2="${T + ph}" stroke="rgba(255,255,255,.35)" style="display:none"/><rect x="${L}" y="${T}" width="${pw}" height="${ph}" fill="transparent"/></svg>`;
+  const svg = el.querySelector("svg"), xh = svg.querySelector(".xh");
+  const move = e => {
+    const r = svg.getBoundingClientRect(), px = (e.clientX - r.left) * W / r.width;
+    const i = Math.floor((px - L) / step); if (i < 0 || i >= n) return hide();
+    const cx = L + step * i + step / 2; xh.setAttribute("x1", cx); xh.setAttribute("x2", cx); xh.style.display = "";
+    showTip(`<b>${sp.tipLabels ? sp.tipLabels[i] : sp.labels[i]}${sp.labels === HO && i === 11 ? " (csak 1–8.)" : ""}</b>` + sp.series.map(s => `<br><span class="sw" style="background:${s.c}"></span>${s.n ? s.n + ": " : ""}<b>${s.vals[i] == null ? "–" : (sp.ft || fy)(s.vals[i])}</b>`).join("") + (sp.extra ? sp.extra(i) : ""), e);
+  };
+  const hide = () => { xh.style.display = "none"; hideTip(); };
+  svg.addEventListener("pointermove", move); svg.addEventListener("pointerdown", move); svg.addEventListener("pointerleave", hide);
+}
+function heat(m, rows, cols, f = nf, c = "57,135,229") {
+  const max = Math.max(...m.flat(), 1);
+  return `<div class="heat" style="grid-template-columns:34px repeat(${cols.length},1fr)"><div></div>${cols.map((h, i) => `<div class="hl" style="justify-content:center">${i % 2 === 0 ? h : ""}</div>`).join("")}
+    ${m.map((r, ri) => `<div class="hl">${rows[ri]}</div>` + r.map((v, ci) => `<div class="c" style="background:rgba(${c},${v ? 0.08 + 0.92 * v / max : 0.03})" data-tip="<b>${NAP[ri] || rows[ri]} ${cols[ci]}:00</b><br>${f(v)} rendelés"></div>`).join("")).join("")}</div>`;
+}
+
+// ---- tooltip ----
+function showTip(html, e) { $tip.innerHTML = html; $tip.style.display = "block"; const w = $tip.offsetWidth, h = $tip.offsetHeight; let x = e.clientX + 14, yy = e.clientY + 14; if (x + w > innerWidth - 8) x = e.clientX - w - 14; if (yy + h > innerHeight - 8) yy = e.clientY - h - 14; $tip.style.left = Math.max(6, x) + "px"; $tip.style.top = Math.max(6, yy) + "px"; }
+function hideTip() { $tip.style.display = "none"; }
+document.addEventListener("pointermove", e => { const t = e.target.closest && e.target.closest("[data-tip]"); if (t) showTip(t.dataset.tip, e); else if (!e.target.closest("svg")) hideTip(); });
+document.addEventListener("scroll", hideTip, true);
+
+// ---- táblák: keresés, szűrés, rendezés, lapozás ----
+const TBL = {};
+function table(id, cfg) { TBL[id] = Object.assign({ q: "", f: {}, sort: cfg.sort, dir: -1, lim: cfg.lim || 30 }, TBL[id] && TBL[id].keep ? TBL[id] : {}, { cfg }); return `<div id="tb-${id}"></div>`; }
+function mountTables() { Object.keys(TBL).forEach(id => { if (document.getElementById("tb-" + id)) drawTable(id, true); }); }
+function drawTable(id, full) {
+  const st = TBL[id], c = st.cfg, box = document.getElementById("tb-" + id); if (!box) return;
+  let rows = c.rows.slice();
+  if (st.q) { const q = st.q.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, ""); rows = rows.filter(r => c.text(r).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").includes(q)); }
+  (c.filters || []).forEach((fl, i) => { const v = st.f[i]; if (v) rows = rows.filter(r => fl.get(r) === v); });
+  const col = c.cols[st.sort]; if (col) rows.sort((a, b) => { const x = col.s ? col.s(a) : col.v(a), y = col.s ? col.s(b) : col.v(b); return (typeof x === "string" ? x.localeCompare(y, "hu") : (x ?? -1e18) - (y ?? -1e18)) * st.dir; });
+  const sum = c.sum ? c.sum(rows) : "";
+  const mob = innerWidth < 700, nmc = c.cols.find(cl => cl.nm);
+  const sortBar = mob ? `<div class="chips" style="margin:0 0 8px">${c.cols.map((cl, i) => cl.nm || cl.t === "#" ? "" : `<a data-sort="${id}:${i}" class="${i === st.sort ? "on" : ""}">${cl.t}${i === st.sort ? (st.dir < 0 ? " ▾" : " ▴") : ""}</a>`).join("")}</div>` : "";
+  const list = mob ? `<div class="ml">${rows.slice(0, st.lim).map(r => `<div ${c.open ? `data-open="${c.open(r)}"` : ""}><div style="font-weight:700">${nmc.f ? nmc.f(r) : esc(nmc.v(r))}</div><div class="kv">${c.cols.filter(cl => !cl.nm && cl.t !== "#").map(cl => `<span><small>${cl.t}</small>${cl.f ? cl.f(r) : esc(cl.v(r))}</span>`).join("")}</div></div>`).join("")}</div>` : "";
+  const body = mob ? `<div class="muted2" style="margin-bottom:6px">${nf(rows.length)} találat${sum} · rendezés:</div>${sortBar}${list}${rows.length > st.lim ? `<div class="more"><button data-more="${id}">Még ${nf(Math.min(50, rows.length - st.lim))} sor (${nf(rows.length - st.lim)} van még)</button></div>` : ""}` : `<div class="muted2" style="margin-bottom:6px">${nf(rows.length)} találat${sum}</div><div class="tblwrap"><table class="t"><tr>${c.cols.map((cl, i) => `<th class="${cl.n ? "n" : ""} ${i === st.sort ? "on" : ""}" data-sort="${id}:${i}">${cl.t}${i === st.sort ? (st.dir < 0 ? " ▾" : " ▴") : ""}</th>`).join("")}</tr>
+    ${rows.slice(0, st.lim).map(r => `<tr ${c.open ? `data-open="${c.open(r)}"` : ""}>${c.cols.map(cl => `<td class="${cl.n ? "n" : ""} ${cl.nm ? "nm" : ""}">${cl.f ? cl.f(r) : esc(cl.v(r))}</td>`).join("")}</tr>`).join("")}</table></div>
+    ${rows.length > st.lim ? `<div class="more"><button data-more="${id}">Még ${nf(Math.min(50, rows.length - st.lim))} sor (${nf(rows.length - st.lim)} van még)</button></div>` : ""}`;
+  if (full) {
+    box.innerHTML = `<div class="tblbar"><input placeholder="🔎 ${c.ph || "Keresés…"}" data-q="${id}" value="${esc(st.q)}">${(c.filters || []).map((fl, i) => `<select data-f="${id}:${i}"><option value="">${fl.t}: mind</option>${fl.opts.map(o => `<option ${st.f[i] === o ? "selected" : ""}>${esc(o)}</option>`).join("")}</select>`).join("")}</div><div class="tb-body"></div>`;
+  }
+  box.querySelector(".tb-body").innerHTML = body;
+}
+document.addEventListener("input", e => { const id = e.target.dataset.q; if (id) { TBL[id].q = e.target.value; TBL[id].lim = TBL[id].cfg.lim || 30; drawTable(id); } });
+document.addEventListener("change", e => { const f = e.target.dataset.f; if (f) { const [id, i] = f.split(":"); TBL[id].f[i] = e.target.value; drawTable(id); } });
+document.addEventListener("click", e => {
+  const s = e.target.closest("[data-sort]"); if (s) { const [id, i] = s.dataset.sort.split(":"); const st = TBL[id]; if (st.sort === +i) st.dir *= -1; else { st.sort = +i; st.dir = st.cfg.cols[i].n ? -1 : 1; } drawTable(id); return; }
+  const m = e.target.closest("[data-more]"); if (m) { TBL[m.dataset.more].lim += 50; drawTable(m.dataset.more); return; }
+  const o = e.target.closest("[data-open]"); if (o) { openDetail(o.dataset.open); return; }
+  const g = e.target.closest("[data-go]"); if (g) { location.hash = g.dataset.go; return; }
+  const sel = e.target.closest("[data-pick]"); if (sel) { const [k, v] = sel.dataset.pick.split("="); PICK[k] = v; render(); return; }
+  if (e.target.closest(".modal") && (e.target.classList.contains("modal") || e.target.closest(".x"))) closeModal();
+});
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeModal(); });
+const PICK = { drv: "Mind", car: "Mind" };
+function modal(html) { closeModal(); const m = document.createElement("div"); m.className = "modal"; m.innerHTML = `<div class="sheet"><button class="x">✕</button>${html}</div>`; document.body.appendChild(m); m.querySelectorAll("[data-chart]").forEach(el => drawChart(el, charts[+el.dataset.chart])); }
+function closeModal() { document.querySelectorAll(".modal").forEach(m => m.remove()); hideTip(); }
+const facts = arr => `<div class="facts">${arr.map(([l, v, s]) => `<div><small>${l}</small><b>${v}</b>${s ? `<span style="display:block;margin-top:3px">${s}</span>` : ""}</div>`).join("")}</div>`;
+
+// ================= adat-segédek =================
+const P = () => D.termekek.lista; // [nev,szall,kat,kat2,q26,n26,q25,n25,vevok,kg26,rendelesek,lokacio]
+const VEV = () => D.vevok.lista;  // [nev,n26,n25,o26,o25,honapok]
+const BSZ = () => D.beszerzes.lista; // [sup,n,v,kg,rkl,napok,atl_nap,po_n,po_v,n25,kg25,po_v25,po_n25]
+const futar = () => D.kiszallitas.futar;
+const eoSum = () => futar().filter(f => f.kod.startsWith("EXPRESS")).reduce((a, f) => ({ n: a.n + f.n, kg: a.kg + f.kg, ft: a.ft + f.netto }), { n: 0, kg: 0, ft: 0 });
+const gpsKm = () => D.kiszallitas.flotta.km;
+
+// ================= oldalak =================
+const PAGES = {};
+
+PAGES.attekintes = () => {
+  const k = D.kulcs, h = D.ertekesites.havi, eo = eoSum(), b = D.beszerzes;
+  return `<div class="hero">
+    ${card("", "", `<div class="muted" style="font-weight:700">Nettó árbevétel (áru), 2026</div><div class="big">${nf(k.netto[0] / 1e9, 2)} Mrd Ft</div>
+      <div style="margin-top:8px">${dl(k.netto[0], k.netto[1])} <span class="muted2">2025 ugyanekkor: ${ft(k.netto[1])}</span></div>
+      <div class="muted2" style="margin-top:10px">Ez <b>${nf(k.netto[0] - k.netto[1])}</b> Ft-tal több, mint tavaly ugyaneddig — kb. <b>${nf((k.netto[0] - k.netto[1]) / 235)}</b> Ft többlet minden munkanapra.</div>`)}
+    ${card("Havi nettó árbevétel", "2026 vs. 2025, millió Ft (december: 1–8.)", chart({ type: "line", h: 200, labels: HO, series: [{ n: "2025", c: C.prev, vals: h["2025"].map(x => x[0]), dash: 1 }, { n: "2026", c: C.gold, vals: h["2026"].map(x => x[0]) }], ft: ft }))}
+  </div>
+  <div class="kpis">
+    ${kpi("Árrés", ft(k.arres[0]), dl(k.arres[0], k.arres[1]), "ertekesites")}
+    ${kpi("Árrés %", nf(k.arres_pct[0], 1) + "%", dl(k.arres_pct[0], k.arres_pct[1], "pp") + ` <span>2025: ${nf(k.arres_pct[1], 1)}%</span>`, "ertekesites")}
+    ${kpi("Kiszolgált rendelés", nf(k.rendeles[0]), dl(k.rendeles[0], k.rendeles[1]) + ` <span>~${nf(k.rendeles[0] / 235)} / munkanap</span>`, "ertekesites")}
+    ${kpi("Átlagos kosár", ft(k.kosar[0]), dl(k.kosar[0], k.kosar[1]), "ertekesites")}
+    ${kpi("Vásárló vevő", nf(k.vevo[0]), dl(k.vevo[0], k.vevo[1]), "vevok")}
+    ${kpi("Új vevő idén", nf(k.uj_vevo[0]), dl(k.uj_vevo[0], k.uj_vevo[1]) + " <span>első vásárlás 2026-ban</span>", "vevok")}
+    ${kpi("Eladott mennyiség", nf(k.db[0]) + " db", dl(k.db[0], k.db[1]), "termekek")}
+    ${kpi("Kiszállított súly", kg(k.kg[0]), dl(k.kg[0], k.kg[1]), "termekek")}
+    ${kpi("Eladott cikkféle", nf(k.cikk[0]), dl(k.cikk[0], k.cikk[1]), "termekek")}
+    ${kpi("Rendelési tétel", nf(k.tetel[0]), dl(k.tetel[0], k.tetel[1]), "ertekesites")}
+    ${kpi("Beszerzés (rendelt)", ft(k.beszerzes[0]), dl(k.beszerzes[0], k.beszerzes[1]), "beszerzes")}
+    ${kpi("Beérkező szállítmány", nf(k.szallitmany[0]), dl(k.szallitmany[0], k.szallitmany[1]) + ` <span>${nf(b.ossz26.szall)} beszállítótól</span>`, "beszerzes")}
+    ${kpi("Beérkezett áru", kg(k.beerkezett_kg[0]), dl(k.beerkezett_kg[0], k.beerkezett_kg[1]) + ` <span>≈ ${nf(b.ossz26.rkl)} raklap</span>`, "beszerzes")}
+    ${kpi("ExpressOne csomag", nf(eo.n), `${kg(eo.kg)} · ${ft(eo.ft)}`, "kiszallitas/futar")}
+    ${kpi("GPS-kilométer", nf(gpsKm()) + " km", `4 autó · ${nf(D.kiszallitas.flotta.menet)} út`, "kiszallitas/autok")}
+    ${kpi("ePOD aláírás", nf(D.kiszallitas.epod.n), "júl. 24. óta", "kiszallitas/epod")}
+    ${kpi("Készletérték most", ft(D.raktar.keszlet.ertek), `${nf(D.raktar.keszlet.keszleten)} cikk · ${kg(D.raktar.keszlet.kg)}`, "raktar")}
+    ${kpi("Új termék idén", nf(D.raktar.keszlet.uj26), "felvitt cikk 2026-ban", "iroda")}
+  </div>
+  <p class="note">Az árbevétel és árrés csak áru (2025-ben volt egy 54,1 M Ft-os eszközértékesítés is, azt kivettük, hogy fair legyen az összevetés). Minden 2025-ös szám ugyanarra az időszakra (jan. 1.–dec. 8.) vonatkozik. Bármelyik kártyára bökve az adott fülre ugrasz.</p>
+  <div class="grid g2" style="margin-top:12px">
+    ${card("Melyik kategória húzta a növekedést?", "Nettó árbevétel 2026, vékony vonal: 2025", bars(D.termekek.kategoriak.filter(c => c[1] > 4e6).slice(0, 8).map(c => ({ l: c[0], v: c[1], p: c[2], open: "kat:" + c[0] })), { f: ft, prevLegend: 1 }))}
+    ${card("Gyors tények", "", `<div class="stack" style="font-size:15px">
+      <div>🛒 Minden <b>${nf(235 * 9 * 60 / k.rendeles[0], 0)}.</b> percben jött egy rendelés (munkaidőben).</div>
+      <div>🌐 A rendelések <b>${nf(D.ertekesites.forras.find(f => f.k.startsWith("Webshop")).n / k.rendeles[0] * 100, 0)}%</b>-a érkezett a webshopon — az árbevétel <b>${nf(D.ertekesites.forras.find(f => f.k.startsWith("Webshop")).netto / k.netto[0] * 100, 0)}%</b>-a.</div>
+      <div>👑 A top 10 vevő hozza az árbevétel <b>${nf(D.vevok.koncentracio["10"], 0)}%</b>-át, a top 100 a <b>${nf(D.vevok.koncentracio["100"], 0)}%</b>-át.</div>
+      <div>🚚 Az autók <b>${nf(D.kiszallitas.flotta.bp_pct, 0)}%</b>-ban Budapesten belül álltak meg.</div>
+      <div>📦 Egy átlagos rendelés <b>${nf(k.kg[0] / k.rendeles[0], 0)} kg</b> és <b>${nf(k.tetel[0] / k.rendeles[0], 1)}</b> tétel.</div>
+      <div>🏭 A legnagyobb beszállító a <b>${esc(BSZ()[0][0])}</b>: ${nf(BSZ()[0][1])} szállítmány, ${kg(BSZ()[0][3])}.</div></div>`)}
+  </div>`;
+};
+
+PAGES.ertekesites = () => {
+  const h = D.ertekesites.havi, E = D.ertekesites, k = D.kulcs;
+  const ap = y => h[y].map(x => x[0] ? x[1] / x[0] * 100 : null);
+  const sz = E.szallitas.filter(s => s.n > 5);
+  return `<h2 class="tt">💰 Értékesítés</h2><p class="lead">Mennyit, mikor, hogyan adtunk el. Vigyél az egeret / bökj a diagramokra a pontos számokért.</p>
+  <div class="grid g2">
+    ${card("Havi nettó árbevétel", "millió Ft — 2025 vs 2026", chart({ type: "cols", labels: HO, series: [{ n: "2025", c: C.prev, vals: h["2025"].map(x => x[0]) }, { n: "2026", c: C.blue, vals: h["2026"].map(x => x[0]) }], ft: ft }))}
+    ${card("Havi árrés", "millió Ft", chart({ type: "cols", labels: HO, series: [{ n: "2025", c: C.prev, vals: h["2025"].map(x => x[1]) }, { n: "2026", c: C.green, vals: h["2026"].map(x => x[1]) }], ft: ft }))}
+    ${card("Árrés % havonta", "Mennyi marad 100 Ft eladásból", chart({ type: "line", labels: HO, fy: v => nf(v, 0) + "%", ft: v => nf(v, 1) + "%", series: [{ n: "2025", c: C.prev, vals: ap("2025"), dash: 1 }, { n: "2026", c: C.gold, vals: ap("2026") }] }))}
+    ${card("Rendelések száma havonta", "", chart({ type: "cols", labels: HO, fy: nf, series: [{ n: "2025", c: C.prev, vals: h["2025"].map(x => x[2]) }, { n: "2026", c: C.orange, vals: h["2026"].map(x => x[2]) }] }))}
+  </div>
+  <div class="grid g2" style="margin-top:12px">
+    ${card("Mikor jönnek a rendelések?", "Rendelés létrehozása hét napja × óra szerint, 2026 — minél sötétebb kék, annál több", heat(E.hoterkep.map(r => r.slice(6, 20)), NAPR, Array.from({ length: 14 }, (_, i) => i + 6)))}
+    ${card("Melyik napon a legtöbb?", "A hét napjai, 2026 — rendelések száma", bars(E.hoterkep.map((r, i) => ({ l: NAP[i], v: r.reduce((a, b) => a + b, 0) })), { c: C.blue }))}
+  </div>
+  <div class="grid g2" style="margin-top:12px">
+    ${card("Rekordnapok — darabra", "Legtöbb rendelés egy nap alatt", bars(E.top_napok.slice(0, 8).map(d => ({ l: d.nap.replace(/-/g, ". ") + ".", v: d.n, sub: ft(d.netto) })), { c: C.orange }))}
+    ${card("Rekordnapok — forintra", "Legnagyobb nettó árbevétel egy nap alatt", bars(E.top_napok_ft.slice(0, 8).map(d => ({ l: d.nap.replace(/-/g, ". ") + ".", v: d.netto, sub: d.n + " rend." })), { c: C.green, f: ft }))}
+  </div>
+  <div class="grid g2" style="margin-top:12px">
+    ${card("Szállítási mód", "Rendelésszám — rábökve a súly és az érték", bars(sz.map(s => ({ l: s.k, v: s.n, tip: `<b>${esc(s.k)}</b><br>${nf(s.n)} rendelés<br>${ft(s.netto)}<br>${kg(s.kg)}` })), { c: C.blue }))}
+    ${card("Honnan jön a rendelés?", "Rendelésszám és érték", bars(E.forras.map(s => ({ l: s.k, v: s.n, sub: ft(s.netto) })), { c: C.violet }))}
+    ${card("Fizetési mód", "Rendelésszám (rábökve az érték)", bars(E.fizetes.filter(f => f.n > 5).map(s => ({ l: s.k, v: s.n, tip: `<b>${esc(s.k)}</b><br>${nf(s.n)} rendelés<br>${ft(s.netto)}` })), { c: C.gold }))}
+    ${card("Havi kiszállított súly", "tonna, 2026", chart({ type: "cols", labels: HO, fy: v => nf(v / 1000, 0) + " t", ft: kg, series: [{ n: "2026", c: C.green, vals: HO.map((_, i) => { const r = E.havi_kg.find(x => x[0] === i + 1); return r ? r[1] : 0; }) }] }))}
+  </div>`;
+};
+
+PAGES.termekek = () => {
+  const T = P(), kats = [...new Set(T.map(t => t[2]).filter(Boolean))].sort(), szs = [...new Set(T.map(t => t[1]).filter(Boolean))].sort((a, b) => a.localeCompare(b, "hu"));
+  const gr = T.filter(t => t[7] > 3e5).map(t => [t, t[5] - t[7]]).sort((a, b) => b[1] - a[1]);
+  const newHits = T.filter(t => !t[7] && t[5] > 0).sort((a, b) => b[5] - a[5]).slice(0, 8);
+  return `<h2 class="tt">📦 Termékek</h2><p class="lead">${nf(D.kulcs.cikk[0])} féle cikket adtunk el idén, összesen ${nf(D.kulcs.db[0])} egységet. Lent kereshető a teljes lista — bökj egy termékre a részletekért.</p>
+  <div class="grid g2">
+    ${card("Kategóriák", "Nettó árbevétel 2026 (vékony vonal: 2025) — bökj a részletekért", bars(D.termekek.kategoriak.filter(c => c[1] > 2e5).map(c => ({ l: c[0], v: c[1], p: c[2], open: "kat:" + c[0] })), { f: ft, prevLegend: 1 }))}
+    ${card("Kinek az áruját adjuk el?", "Beszállítónként a belőlük eladott áru nettó értéke", bars(D.termekek.beszallito_eladas.slice(0, 12).map(c => ({ l: c[0], v: c[1], p: c[2], sub: c[3] + " cikk", open: "sup:" + c[0] })), { f: ft, c: C.orange }))}
+  </div>
+  <div class="grid g2" style="margin-top:12px">
+    ${card("Top 12 forintban", "", bars(T.slice().sort((a, b) => b[5] - a[5]).slice(0, 12).map(t => ({ l: t[0], v: t[5], p: t[7], open: "prod:" + t[0] })), { f: ft, c: C.blue }))}
+    ${card("Top 12 darabra", "eladási egységben (db / csomag / karton, ahogy a terméket árusítjuk)", bars(T.slice().sort((a, b) => b[4] - a[4]).slice(0, 12).map(t => ({ l: t[0], v: t[4], p: t[6], open: "prod:" + t[0] })), { c: C.green }))}
+    ${card("Legnagyobb növekedés", "Nettó árbevétel-többlet 2025-höz képest", bars(gr.slice(0, 10).map(([t, d]) => ({ l: t[0], v: d, tip: `<b>${esc(t[0])}</b><br>2026: ${ft(t[5])}<br>2025: ${ft(t[7])}`, open: "prod:" + t[0] })), { f: v => "+" + ft(v), c: C.green }))}
+    ${card("Legnagyobb visszaesés", "Nettó árbevétel-csökkenés 2025-höz képest", bars(gr.slice(-10).reverse().map(([t, d]) => ({ l: t[0], v: -d, tip: `<b>${esc(t[0])}</b><br>2026: ${ft(t[5])}<br>2025: ${ft(t[7])}`, open: "prod:" + t[0] })), { f: v => "−" + ft(v), c: C.orange }))}
+    ${card("Idei újoncok", "Tavaly még nem fogyott, idén már igen — top 8", bars(newHits.map(t => ({ l: t[0], v: t[5], open: "prod:" + t[0] })), { f: ft, c: C.violet }))}
+    ${card("A legnehezebbek", "Összes kiszállított súly termékenként", bars(T.slice().sort((a, b) => b[9] - a[9]).slice(0, 8).map(t => ({ l: t[0], v: t[9], open: "prod:" + t[0] })), { f: kg, c: C.gold }))}
+  </div>
+  <h2 class="tt" style="font-size:24px">🔎 Az összes eladott termék</h2>
+  ${card("", "", table("prod", {
+    rows: T, sort: 3, ph: "Terméknév, márka, beszállító…", lim: 30,
+    text: r => r[0] + " " + r[1] + " " + r[3],
+    filters: [{ t: "Kategória", opts: kats, get: r => r[2] }, { t: "Beszállító", opts: szs, get: r => r[1] }],
+    sum: rows => ` · ${ft(rows.reduce((a, r) => a + r[5], 0))} · ${kg(rows.reduce((a, r) => a + r[9], 0))}`,
+    open: r => "prod:" + esc(r[0]),
+    cols: [
+      { t: "Termék", v: r => r[0], nm: 1, f: r => `${esc(r[0])}<div class="muted2">${esc(r[1] || "")}${r[11] ? " · 📍 " + esc(r[11].split(", ").slice(0, 2).join(", ")) : ""}</div>` },
+      { t: "Db 2026", n: 1, v: r => r[4], f: r => nf(r[4]) },
+      { t: "Változás", n: 1, v: r => r[6] ? r[4] / r[6] : null, f: r => r[6] ? dl(r[4], r[6]) : `<span class="d eq">új</span>` },
+      { t: "Nettó 2026", n: 1, v: r => r[5], f: r => ft(r[5]) },
+      { t: "Vevők", n: 1, v: r => r[8], f: r => nf(r[8]) },
+      { t: "Súly", n: 1, v: r => r[9], f: r => kg(r[9]) },
+    ],
+  }))}`;
+};
+
+PAGES.vevok = () => {
+  const V = VEV(), sg = D.vevok.szegmens, k = D.kulcs, ko = D.vevok.koncentracio;
+  const grp = D.vevok.csoportok.filter(c => c[1] > 10);
+  return `<h2 class="tt">🤝 Vevők</h2><p class="lead">Kik vásárolnak, mennyit, mennyire hűségesek.</p>
+  <div class="kpis">
+    ${kpi("Vásárló vevő 2026", nf(k.vevo[0]), dl(k.vevo[0], k.vevo[1]))}
+    ${kpi("Új vevő", nf(k.uj_vevo[0]), "idén vásárolt először")}
+    ${kpi("Visszatérő", nf(k.vevo[0] - k.uj_vevo[0]), "már korábban is vett")}
+    ${kpi("Elmaradt", nf(sg.elmaradt), "2025-ben vett, idén (még) nem")}
+    ${kpi("Mind a 12 hónapban vett", nf(sg.huseges), "hűséges törzsvevő")}
+    ${kpi("Átlagos kosár", ft(k.kosar[0]), dl(k.kosar[0], k.kosar[1]))}
+  </div>
+  <div class="grid g2" style="margin-top:12px">
+    ${card("Hányszor rendeltek idén?", "Vevők száma rendelésszám szerint", bars([["1 rendelés", sg.egyszeri], ["2–5 rendelés", sg.k2_5], ["6–20 rendelés", sg.k6_20], ["20+ rendelés", sg.k20p]].map(([l, v]) => ({ l, v, sub: nf(v / k.vevo[0] * 100, 0) + "%" })), { c: C.blue }))}
+    ${card("Hány hónapban vásároltak?", "Vevők száma aszerint, hány különböző hónapban rendeltek 2026-ban", chart({ type: "cols", labels: D.vevok.honapok.map(x => x[0]), tipLabels: D.vevok.honapok.map(x => x[0] + " hónapban"), fy: nf, series: [{ n: "vevő", c: C.violet, vals: D.vevok.honapok.map(x => x[1]) }] }))}
+    ${card("Mennyire koncentrált?", "A legnagyobb N vevő részesedése a teljes árbevételből", bars([["Top 1", ko["1"]], ["Top 10", ko["10"]], ["Top 50", ko["50"]], ["Top 100", ko["100"]], ["Top 500", ko["500"]]].map(([l, v]) => ({ l, v })), { f: v => nf(v, 1) + "%", max: 100, c: C.gold }))}
+    ${card("Vevőcsoportok", "Nettó árbevétel csoportonként (rábökve rendelés- és vevőszám)", bars(grp.slice(0, 12).map(c => ({ l: c[0], v: c[2], tip: `<b>${esc(c[0])}</b><br>${ft(c[2])}<br>${nf(c[1])} rendelés · ${nf(c[3])} vevő` })), { f: ft, c: C.green }))}
+    ${card("Legtöbbet nőttek", "Nettó vásárlás-többlet 2025-höz képest", bars(D.vevok.novekvok.slice(0, 10).map(r => ({ l: r[0], v: r[1] - r[2], tip: `<b>${esc(r[0])}</b><br>2026: ${ft(r[1])}<br>2025: ${ft(r[2])}`, open: "cust:" + r[0] })), { f: v => "+" + ft(v), c: C.green }))}
+    ${card("Legtöbbet csökkentek", "Nettó vásárlás-csökkenés 2025-höz képest", bars(D.vevok.csokkenok.slice(0, 10).map(r => ({ l: r[0], v: r[2] - r[1], tip: `<b>${esc(r[0])}</b><br>2026: ${ft(r[1])}<br>2025: ${ft(r[2])}`, open: "cust:" + r[0] })), { f: v => "−" + ft(v), c: C.orange }))}
+  </div>
+  <h2 class="tt" style="font-size:24px">🔎 Vevőlista</h2>
+  ${card("", "", table("cust", {
+    rows: V, sort: 1, ph: "Vevő neve…", text: r => r[0], open: r => "cust:" + esc(r[0]),
+    sum: rows => ` · ${ft(rows.reduce((a, r) => a + r[1], 0))}`,
+    cols: [
+      { t: "#", n: 1, v: r => r[1], s: r => r[1], f: r => nf(V.indexOf(r) + 1) },
+      { t: "Vevő", v: r => r[0], nm: 1 },
+      { t: "Nettó 2026", n: 1, v: r => r[1], f: r => ft(r[1]) },
+      { t: "Változás", n: 1, v: r => r[2] ? r[1] / r[2] : null, f: r => dl(r[1], r[2]) },
+      { t: "Rendelés", n: 1, v: r => r[3], f: r => nf(r[3]) },
+      { t: "Hónap", n: 1, v: r => r[5], f: r => nf(r[5]) + "/12" },
+    ],
+  }))}`;
+};
+
+PAGES.kiszallitas = s => SUB_KI[s]();
+const SUB_KI = {};
+SUB_KI.soforok = () => {
+  const S = D.kiszallitas.soforok, sel = PICK.drv;
+  const ser = (sel === "Mind" ? S.filter(d => D.kiszallitas.sofor_havi[d.nev] && d.cim > 100) : S.filter(d => d.nev === sel));
+  return `<h2 class="tt">👷 Sofőrök</h2><p class="lead">A CloudERP-ben sofőrcímkével jelölt, teljesített rendelések alapján (a címkézetlen kiszállítások itt nem látszanak). Bökj egy sofőrre!</p>
+  <div class="drv">${S.map(d => `<div class="card" data-open="drv:${esc(d.nev)}">
+    <div class="nm"><span class="dot" style="background:${DRV_COL[d.nev] || C.violet}"></span>${esc(d.nev)}</div>
+    <div class="facts" style="grid-template-columns:1fr 1fr;margin:8px 0 0">
+      <div><small>Kiszállított rendelés</small><b>${nf(d.cim)}</b></div><div><small>Áruérték</small><b>${ftS(d.netto)}</b></div>
+      <div><small>Súly</small><b>${kg(d.kg)}</b></div><div><small>Budapesten belül</small><b>${nf(d.bp_pct, 0)}%</b></div></div></div>`).join("")}</div>
+  <div class="grid g2" style="margin-top:12px">
+    ${card("Ki mennyit vitt?", "Kiszállított rendelések, súly és érték", bars(S.map(d => ({ l: d.nev, v: d.cim, c: DRV_COL[d.nev], tip: `<b>${d.nev}</b><br>${nf(d.cim)} rendelés<br>${kg(d.kg)}<br>${ft(d.netto)}<br>átlag ${ft(d.atl)}/rendelés`, open: "drv:" + d.nev })), { dot: 1 }))}
+    ${card("Ki cipelte a legtöbbet?", "Kiszállított áru súlya sofőrönként", bars(S.map(d => ({ l: d.nev, v: d.kg, c: DRV_COL[d.nev], open: "drv:" + d.nev })), { dot: 1, f: kg }))}
+  </div>
+  <div class="card" style="margin-top:12px"><h3>Havonta</h3><p class="cap">Kiszállított rendelések sofőrönként — szűrj egy sofőrre:</p>
+    <div class="chips">${["Mind", ...S.filter(d => d.cim > 100).map(d => d.nev)].map(n => `<a data-pick="drv=${n}" class="${sel === n ? "on" : ""}">${n}</a>`).join("")}</div>
+    ${chart({ type: "line", labels: HO, fy: nf, series: ser.map(d => ({ n: d.nev, c: DRV_COL[d.nev], vals: D.kiszallitas.sofor_havi[d.nev] })) })}
+    <h3 style="margin-top:16px">A hét napjain</h3>
+    ${chart({ type: "cols", h: 190, labels: NAPR, tipLabels: NAP, fy: nf, series: ser.map(d => ({ n: d.nev, c: DRV_COL[d.nev], vals: D.kiszallitas.sofor_nap[d.nev] })) })}</div>`;
+};
+SUB_KI.autok = () => {
+  const A = D.kiszallitas.autok, fl = D.kiszallitas.flotta, sel = PICK.car;
+  const ser = sel === "Mind" ? A : A.filter(a => a.tipus === sel);
+  return `<h2 class="tt">🚐 Autók (GPS-menetlevél)</h2><p class="lead">${nf(fl.km)} km, ${nf(fl.menet)} út, ${nf(fl.ora)} óra vezetés — a négy autó GPS-adatai január 1-jétől. Bökj egy autóra a részletekért.</p>
+  <div class="drv">${A.map(a => `<div class="card" data-open="car:${a.rendszam}">
+    <div class="nm"><span class="dot" style="background:${CAR_COL[a.tipus]}"></span>${a.tipus}</div><div class="muted2">${a.rendszam}</div>
+    <div class="facts" style="grid-template-columns:1fr 1fr;margin:8px 0 0">
+      <div><small>Megtett út</small><b>${nf(a.km)} km</b></div><div><small>Utak száma</small><b>${nf(a.menet)}</b></div>
+      <div><small>Átlag / nap</small><b>${nf(a.km_nap)} km</b></div><div><small>Vezetés</small><b>${nf(a.ora)} óra</b></div></div></div>`).join("")}</div>
+  <div class="card" style="margin-top:12px"><h3>Kilométer havonta</h3>
+    <div class="chips">${["Mind", ...A.map(a => a.tipus)].map(n => `<a data-pick="car=${n}" class="${sel === n ? "on" : ""}">${n}</a>`).join("")}</div>
+    ${chart({ type: "line", labels: HO, fy: nf, ft: v => nf(v) + " km", series: ser.map(a => ({ n: a.tipus, c: CAR_COL[a.tipus], vals: a.havi })) })}
+    <h3 style="margin-top:16px">Kilométer a hét napjain</h3>
+    ${chart({ type: "cols", h: 190, labels: NAPR, tipLabels: NAP, fy: nf, ft: v => nf(v) + " km", series: ser.map(a => ({ n: a.tipus, c: CAR_COL[a.tipus], vals: a.het })) })}</div>
+  <div class="grid g2" style="margin-top:12px">
+    ${card("Ki megy a legtöbbet?", "Összes km — rábökve a vidéki km aránya", bars(A.map(a => ({ l: a.tipus, v: a.km, c: CAR_COL[a.tipus], tip: `<b>${a.tipus}</b><br>${nf(a.km)} km<br>ebből Budapesten kívüli célra: ${nf(a.videk_km)} km (${nf(a.videk_km / a.km * 100, 0)}%)`, open: "car:" + a.rendszam })), { dot: 1, f: v => nf(v) + " km" }))}
+    ${card("Egy átlagos nap", "Az első indulás és az utolsó érkezés mediánja", bars(A.map(a => ({ l: a.tipus, v: a.erkezes - a.indulas, c: CAR_COL[a.tipus], tip: `<b>${a.tipus}</b><br>indul: ${hhmm(a.indulas)}<br>utolsó érkezés: ${hhmm(a.erkezes)}` })), { dot: 1, f: v => nf(v / 60, 1) + " óra úton" }))}
+    ${card("Rekordnapok", "A flotta legtöbb km-es napjai", bars(fl.top_nap.map(([d, v]) => ({ l: d.replace(/-/g, ". ") + ".", v })), { c: C.gold, f: v => nf(v) + " km" }))}
+    ${card("A leghosszabb utak", "Egyetlen út (indulás → érkezés)", `<div class="stack">${A.flatMap(a => a.leghosszabb.map(l => [a, l])).sort((x, y) => y[1][3] - x[1][3]).slice(0, 8).map(([a, l]) => `<div style="display:flex;justify-content:space-between;gap:10px;font-size:14px"><div class="lab" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0"><span class="dot" style="background:${CAR_COL[a.tipus]};margin-right:6px"></span>${esc(l[1])} → ${esc(l[2])} <small>${l[0].replace(/-/g, ". ")}. · ${a.tipus}</small></div><div class="val" style="white-space:nowrap;font-weight:700">${nf(l[3])} km</div></div>`).join("")}</div>`)}
+  </div>`;
+};
+SUB_KI.iranyok = () => {
+  const K = D.kiszallitas, fl = K.flotta;
+  return `<h2 class="tt">🧭 Címek és irányok</h2><p class="lead">Hova megyünk? Két forrásból: a rendelések szállítási címe (kerület/város), és a GPS szerint hol álltak meg az autók (a raktár és az éjszakai parkolás nélkül).</p>
+  <div class="grid g2">
+    ${card("Budapesti kerületek — rendelések", "Kiszállított rendelések kerületenként (ahol a cím kerületet is megad)", bars(K.keruletek.map(([l, v]) => ({ l, v })), { c: C.blue }))}
+    ${card("GPS: hol álltak meg legtöbbször?", `Megállások célterület szerint · Budapesten belül: ${nf(fl.bp_pct, 0)}%`, bars(fl.celok.slice(0, 20).map(([l, v]) => ({ l, v })), { c: C.green }))}
+    ${card("Vidéki célpontok (GPS)", "Budapesten kívüli megállások", bars(fl.videk.map(([l, v]) => ({ l, v })), { c: C.orange }))}
+    ${card("Városok — rendelések", "Kiszállított rendelések városonként (Budapest kerület nélkül is)", bars(K.varosok.filter(v => !v[0].startsWith("Budapest ")).slice(0, 15).map(([l, v]) => ({ l, v })), { c: C.violet }))}
+  </div>
+  <h2 class="tt" style="font-size:24px">Kinek merre vannak az irányai?</h2>
+  <div class="grid g2">${K.soforok.filter(d => d.cim > 100).map(d => card(`<span class="dot" style="background:${DRV_COL[d.nev]};margin-right:6px"></span>${d.nev}`, `Rendelések címe alapján · ${nf(d.bp_pct, 0)}% Budapest`, bars(d.top.filter(t => t[0] !== "Budapest").slice(0, 6).map(([l, v]) => ({ l, v, c: DRV_COL[d.nev] })), {}), `data-open="drv:${d.nev}" style="cursor:pointer"`)).join("")}
+  ${K.autok.map(a => card(`<span class="dot" style="background:${CAR_COL[a.tipus]};margin-right:6px"></span>${a.tipus}`, "GPS-megállások célterülete", bars(a.celok.slice(0, 6).map(([l, v]) => ({ l, v, c: CAR_COL[a.tipus] })), {}), `data-open="car:${a.rendszam}" style="cursor:pointer"`)).join("")}</div>`;
+};
+SUB_KI.epod = () => {
+  const E = D.kiszallitas.epod;
+  return `<h2 class="tt">✍️ ePOD — digitális aláírások</h2><p class="lead">${nf(E.n)} aláírt szállítólevél ${E.tol} óta, összesen ${ft(E.osszeg)} értékben. Az aláírás idejét összevetettük a GPS-szel: ${nf(E.parositott_pct, 0)}%-nál egyértelmű, melyik autó állt épp a címen.</p>
+  <div class="grid g2">
+    ${card("Aláírások sofőrönként", "rábökve: kp / kártya", bars(E.soforok.map(s => ({ l: s.nev, v: s.n, c: DRV_COL[s.nev] || C.violet, tip: `<b>${s.nev}</b><br>${nf(s.n)} aláírás · ${ft(s.osszeg)}<br>💵 készpénz: ${nf(s.kp)} db (${ft(s.kp_ft)})<br>💳 kártya: ${nf(s.kartya)} db`, open: "drv:" + s.nev })), { dot: 1 }))}
+    ${card("Fizetés az aláírásnál", "darab (rábökve az összeg)", bars(E.fizetes.map(([l, n, f]) => ({ l, v: n, tip: `<b>${esc(l)}</b><br>${nf(n)} db<br>${ft(f)}` })), { c: C.gold }))}
+    ${card("Mikor írják alá?", "Aláírások órák szerint", chart({ type: "cols", labels: E.ora.map((_, i) => i + 5), tipLabels: E.ora.map((_, i) => `${i + 5}:00–${i + 5}:59`), fy: nf, series: [{ n: "aláírás", c: C.blue, vals: E.ora }] }))}
+    ${card("Melyik sofőr melyik autóval?", "GPS-párosított aláírások alapján", `<div class="stack">${E.soforok.filter(s => Object.keys(s.autok).length).map(s => { const t = Object.values(s.autok).reduce((a, b) => a + b, 0); return `<div><b>${s.nev}</b><div style="display:flex;height:16px;border-radius:4px;overflow:hidden;margin:4px 0 2px;gap:2px">${Object.entries(s.autok).map(([c, v]) => `<div style="width:${v / t * 100}%;background:${CAR_COL[c]}" data-tip="<b>${s.nev} → ${c}</b><br>${v} aláírás (${nf(v / t * 100, 0)}%)"></div>`).join("")}</div><div class="muted2">${Object.entries(s.autok).map(([c, v]) => `${c} ${nf(v / t * 100, 0)}%`).join(" · ")}</div></div>`; }).join("")}${legend(Object.entries(CAR_COL))}</div>`)}
+  </div>`;
+};
+SUB_KI.futar = () => {
+  const F = futar(), eo = eoSum();
+  return `<h2 class="tt">📮 Futárszolgálatok</h2><p class="lead">Amit nem mi viszünk ki: ExpressOne, Foxpost, MPL.</p>
+  <div class="kpis">
+    ${kpi("ExpressOne csomag", nf(eo.n), "rendelés")}${kpi("ExpressOne súly", kg(eo.kg), `átlag ${nf(eo.kg / eo.n, 1)} kg/csomag`)}${kpi("ExpressOne áruérték", ft(eo.ft), `átlag ${ft(eo.ft / eo.n)}`)}
+    ${kpi("Foxpost", nf(F.filter(f => f.kod.startsWith("FOX")).reduce((a, f) => a + f.n, 0)), "automata + házhoz")}
+  </div>
+  <div class="grid g2" style="margin-top:12px">
+    ${card("Rendelések futáronként", "", bars(F.map(f => ({ l: f.k, v: f.n, tip: `<b>${esc(f.k)}</b><br>${nf(f.n)} rendelés<br>${kg(f.kg)}<br>${ft(f.netto)}` })), { c: C.blue }))}
+    ${card("Súly futáronként", "", bars(F.map(f => ({ l: f.k, v: f.kg, sub: `${nf(f.kg / f.n, 1)} kg/db` })), { c: C.orange, f: kg }))}
+  </div>`;
+};
+
+PAGES.beszerzes = () => {
+  const B = BSZ(), b = D.beszerzes, o = b.ossz26, o5 = b.ossz25;
+  return `<h2 class="tt">🏭 Beszerzés és beszállítók</h2><p class="lead">Mi jött be, kitől, milyen gyakran. A beérkezések a CloudERP-szállítmányokból, a rendelt érték a beszállítói rendelésekből.</p>
+  <div class="kpis">
+    ${kpi("Beszállítói rendelés", nf(b.po26.n), dl(b.po26.n, b.po25.n) + ` <span>${b.po26.szall} beszállítónak</span>`)}
+    ${kpi("Rendelt érték", ft(b.po26.v), dl(b.po26.v, b.po25.v))}
+    ${kpi("Beérkező szállítmány", nf(o.n), dl(o.n, o5.n) + ` <span>${o.szall} beszállítótól</span>`)}
+    ${kpi("Beérkezett súly", kg(o.kg), dl(o.kg, o5.kg))}
+    ${kpi("≈ Raklap", nf(o.rkl), "termékenkénti raklapegységből becsülve")}
+    ${kpi("Beérkezett egység", nf(o.q) + " db", `átlag ${kg(o.kg / o.n)} / szállítmány`)}
+  </div>
+  <div class="grid g2" style="margin-top:12px">
+    ${card("Beérkezések havonta", "szállítmányok száma — rábökve súly és érték", chart({ type: "cols", labels: HO, fy: nf, series: [{ n: "szállítmány", c: C.blue, vals: HO.map((_, i) => (b.havi.find(x => x[0] === i + 1) || [0, 0])[1]) }], extra: i => { const r = b.havi.find(x => x[0] === i + 1); return r ? `<br>${kg(r[2])} · ${ft(r[3])}` : ""; } }))}
+    ${card("Melyik napon jön a legtöbb?", "Szállítmányok a hét napjai szerint", bars(b.het.map((v, i) => ({ l: NAP[i], v })).filter(x => x.v), { c: C.green }))}
+    ${card("Top beszállítók — súly", "Beérkezett kg 2026 (vékony vonal: 2025)", bars(B.slice().sort((x, y) => y[3] - x[3]).slice(0, 12).map(r => ({ l: r[0], v: r[3], p: r[10], open: "sup:" + r[0] })), { f: kg, c: C.orange, prevLegend: 1 }))}
+    ${card("Ki jön a leggyakrabban?", "Hány különböző napon érkezett tőlük áru", bars(B.slice().sort((x, y) => y[5] - x[5]).slice(0, 12).map(r => ({ l: r[0], v: r[5], sub: r[6] ? `~${nf(r[6], 1)} naponta` : "", open: "sup:" + r[0] })), { c: C.violet, f: v => nf(v) + " nap" }))}
+    ${card("A legnehezebb beérkezések", "Egyetlen szállítmány", bars(b.legnagyobb.slice(0, 8).map(r => ({ l: r[1], sub: r[2].replace(/-/g, ". ") + ".", v: r[3], tip: `<b>${esc(r[1])}</b><br>${r[2]} · ${r[0]}<br>${kg(r[3])} · ${ft(r[4])}` })), { f: kg, c: C.gold }))}
+    ${card("Legtöbb kg-ban beérkezett termékek", "", bars(b.top_kg.slice(0, 8).map(r => ({ l: r[0], v: r[2], sub: nf(r[1]) + " db", open: "prod:" + r[0] })), { f: kg, c: C.blue }))}
+  </div>
+  <h2 class="tt" style="font-size:24px">🔎 Minden beszállító</h2>
+  ${card("", "", table("sup", {
+    rows: B, sort: 1, ph: "Beszállító…", text: r => r[0], open: r => "sup:" + esc(r[0]),
+    cols: [
+      { t: "Beszállító", v: r => r[0], nm: 1 },
+      { t: "Szállítmány", n: 1, v: r => r[1], f: r => nf(r[1]) + " " + (r[9] ? dl(r[1], r[9]) : "") },
+      { t: "Súly", n: 1, v: r => r[3], f: r => kg(r[3]) },
+      { t: "≈ Raklap", n: 1, v: r => r[4], f: r => nf(r[4]) },
+      { t: "Napok", n: 1, v: r => r[5], f: r => nf(r[5]) },
+      { t: "Rendelt érték", n: 1, v: r => r[8], f: r => r[8] ? ft(r[8]) : "–" },
+    ],
+  }))}`;
+};
+
+PAGES.raktar = () => {
+  const R = D.raktar, k = R.keszlet, L = R.lokaciok;
+  return `<h2 class="tt">🗄️ Raktár és készlet</h2><p class="lead">Mostani állapot (dec. 8.) — mi van a polcokon, mennyit ér, és mi „ragadt be”.</p>
+  <div class="kpis">
+    ${kpi("Készleten lévő cikk", nf(k.keszleten), `a ${nf(k.cikk)} cikkből`)}${kpi("Készletérték", ft(k.ertek), "beszerzési áron")}
+    ${kpi("Készlet súlya", kg(k.kg), `≈ ${nf(k.raklap)} raklap`)}${kpi("Darab a polcokon", nf(k.db), "eladási egységben")}
+    ${kpi("Raktárhely", nf(L.n), "aktív lokáció")}${kpi("Beragadt pénz", ft(R.beragadt.reduce((a, r) => a + r[2], 0)), "lassan vagy nem forgó készlet")}
+  </div>
+  <div class="grid g2" style="margin-top:12px">
+    ${card("Készletérték kategóriánként", "", bars(R.kategoriak.slice(0, 10).map(c => ({ l: c[0], v: c[1], sub: c[2] + " cikk" })), { f: ft, c: C.blue }))}
+    ${card("Legnagyobb készletérték", "termékenként", bars(R.top.slice(0, 10).map(t => ({ l: t[0], v: t[2], sub: nf(t[1]) + " db", open: "prod:" + t[0] })), { f: ft, c: C.gold }))}
+    ${card("Beragadt pénz — típus szerint", "A készletelemző ágens besorolása", bars(R.beragadt.map(r => ({ l: r[0], v: r[2], sub: r[1] + " cikk" })), { f: ft, c: C.orange }))}
+    ${card("Legtöbb lekötött pénz", "lassan forgó tételek", bars(R.beragadt_top.slice(0, 10).map(r => ({ l: r[0], v: r[1], tip: `<b>${esc(r[0])}</b><br>${ft(r[1])} · ${nf(r[2])} db<br>kifogyásig: ${r[3] == null ? "∞" : nf(r[3]) + " nap"}` })), { f: ft, c: C.pink }))}
+    ${card("Legtöbb termékfajta egy helyen", "lokációnként", bars(L.fajta_top.slice(0, 10).map(([l, v]) => ({ l, v })), { c: C.green, f: v => nf(v) + " féle" }))}
+    ${card("A legnehezebb polcok", "becsült súly lokációnként", bars(L.kg_top.slice(0, 10).map(([l, v]) => ({ l, v })), { c: C.violet, f: kg }))}
+  </div>
+  <h2 class="tt" style="font-size:24px">🔎 Minden raktárhely</h2>
+  ${card("", "", table("loc", {
+    rows: L.lista, sort: 1, ph: "Lokáció, pl. R1/D10…", text: r => r[0], open: r => "loc:" + r[0],
+    cols: [{ t: "Lokáció", v: r => r[0], s: r => r[0], nm: 1 }, { t: "Fajta", n: 1, v: r => r[1], f: r => nf(r[1]) }, { t: "Darab", n: 1, v: r => r[2], f: r => nf(r[2]) }, { t: "Súly", n: 1, v: r => r[3], f: r => kg(r[3]) }],
+  }))}`;
+};
+
+PAGES.iroda = () => {
+  const I = D.iroda;
+  return `<h2 class="tt">✉️ Iroda és rendszerek</h2><p class="lead">A háttér: e-mailek, termékkatalógus, webshop.</p>
+  <div class="kpis">
+    ${kpi("Címkézett e-mail", nf(I.email_ossz), "május vége óta, az e-mail ágens szerint")}
+    ${kpi("Cikk a rendszerben", nf(I.cikk_ossz), "CloudERP")}${kpi("Aktív a webshopon", nf(I.webshop_aktiv), "h-t.hu")}${kpi("Új termék 2026-ban", nf(I.uj_termek), "felvitel")}
+  </div>
+  <p class="note">Az e-mail ágens nem futott folyamatosan (pl. augusztusban kimaradt), ezért az e-mail számok alsó becslések.</p>
+  <div class="grid g2">
+    ${card("Milyen levelek jönnek?", "Az ágens címkéi szerint", bars(I.email_cimkek.slice(0, 14).map(([l, v]) => ({ l: l.replace(/\//g, " / "), v })), { c: C.blue }))}
+    ${card("Kik írnak a legtöbbet?", "Feladó domainje", bars(I.email_domainek.slice(0, 14).map(([l, v]) => ({ l, v })), { c: C.violet }))}
+    ${card("Mikor jönnek a levelek?", "Beérkezés órája", chart({ type: "cols", labels: I.email_ora.map(x => x[0]), tipLabels: I.email_ora.map(x => x[0] + ":00"), fy: nf, series: [{ n: "e-mail", c: C.green, vals: I.email_ora.map(x => x[1]) }] }))}
+  </div>`;
+};
+
+PAGES.vicces = () => `<h2 class="tt">🎉 Vicces és szórakoztató statisztikák</h2><p class="lead">Az idei év kicsit másképp mérve. (Kerekítve, becsülve, de a nagyságrend stimmel. 😄)</p>
+  <div class="fun">${D.vicces.map(v => `<div class="card pop"><div class="ico">${v.ico}</div><div class="n">${esc(v.szam)}</div><div class="c">${esc(v.cim)}</div><p>${esc(v.szoveg)}</p><span class="pill">${esc(v.mag)}</span></div>`).join("")}</div>`;
+
+// ================= részletek (drill-down) =================
+function openDetail(key) {
+  const i = key.indexOf(":"), t = key.slice(0, i), id = key.slice(i + 1);
+  if (t === "prod") {
+    const p = P().find(x => x[0] === id);
+    if (!p) { const s = D.raktar.top.find(x => x[0] === id) || D.beszerzes.top_kg.find(x => x[0] === id); return modal(`<h3>${esc(id)}</h3><p class="muted">Idén nem volt eladás ebből a termékből.</p>`); }
+    const lst = P().filter(x => x[2] === p[2]).sort((a, b) => b[5] - a[5]), rk = lst.indexOf(p) + 1;
+    return modal(`<div class="muted2">${esc(p[2] || "")} › ${esc(p[3] || "")}</div><h3>${esc(p[0])}</h3><div class="muted">${esc(p[1] || "")}${p[11] ? " · 📍 " + esc(p[11]) : ""}</div>
+      ${facts([["Eladott 2026", nf(p[4]), p[6] ? dl(p[4], p[6]) : ""], ["Eladott 2025", nf(p[6])], ["Nettó 2026", ft(p[5]), p[7] ? dl(p[5], p[7]) : ""], ["Nettó 2025", ft(p[7])],
+        ["Vevők száma", nf(p[8])], ["Rendelések", nf(p[10])], ["Kiszállított súly", kg(p[9])], ["Helyezés a kategóriában", `${rk}. / ${lst.length}`]])}`);
+  }
+  if (t === "kat") {
+    const lst = P().filter(x => x[2] === id).sort((a, b) => b[5] - a[5]), c = D.termekek.kategoriak.find(x => x[0] === id);
+    const subs = {}; lst.forEach(x => { const k = x[3] || "(egyéb)"; subs[k] = (subs[k] || 0) + x[5]; });
+    return modal(`<h3>${esc(id)}</h3>${facts([["Nettó 2026", ft(c[1]), dl(c[1], c[2])], ["Nettó 2025", ft(c[2])], ["Eladott egység", nf(c[3])], ["Cikkféle", nf(c[4])]])}
+      <h3 style="font-size:17px">Alkategóriák</h3>${bars(Object.entries(subs).sort((a, b) => b[1] - a[1]).slice(0, 10).map(([l, v]) => ({ l, v })), { f: ft })}
+      <h3 style="font-size:17px;margin-top:14px">Top termékek</h3>${bars(lst.slice(0, 12).map(x => ({ l: x[0], v: x[5], p: x[7], open: "prod:" + x[0] })), { f: ft })}`);
+  }
+  if (t === "sup") {
+    const r = BSZ().find(x => x[0] === id), se = D.termekek.beszallito_eladas.find(x => x[0] === id);
+    const lst = P().filter(x => x[1] === id).sort((a, b) => b[5] - a[5]);
+    return modal(`<h3>${esc(id)}</h3>${r ? facts([["Szállítmány 2026", nf(r[1]), r[9] ? dl(r[1], r[9]) : ""], ["Szállítmány 2025", nf(r[9])], ["Beérkezett súly", kg(r[3]), r[10] ? dl(r[3], r[10]) : ""], ["≈ Raklap", nf(r[4])],
+        ["Hány napon jött", nf(r[5]), r[6] ? `~${nf(r[6], 1)} naponta` : ""], ["Beszállítói rendelés", nf(r[7])], ["Rendelt érték 2026", r[8] ? ft(r[8]) : "–", r[11] ? dl(r[8], r[11]) : ""], ["Rendelt érték 2025", r[11] ? ft(r[11]) : "–"]]) : ""}
+      ${se ? facts([["Tőlük származó áru eladva", ft(se[1]), dl(se[1], se[2])], ["Eladott cikkféle", nf(se[3])]]) : ""}
+      ${lst.length ? `<h3 style="font-size:17px">Legtöbbet eladott termékeik</h3>` + bars(lst.slice(0, 12).map(x => ({ l: x[0], v: x[5], p: x[7], open: "prod:" + x[0] })), { f: ft }) : ""}`);
+  }
+  if (t === "cust") {
+    const r = VEV().find(x => x[0] === id); if (!r) return modal(`<h3>${esc(id)}</h3>`);
+    const rk = VEV().indexOf(r) + 1;
+    return modal(`<h3>${esc(id)}</h3>${facts([["Helyezés", rk + ". legnagyobb vevő"], ["Nettó 2026", ft(r[1]), dl(r[1], r[2])], ["Nettó 2025", ft(r[2])], ["Rendelés 2026", nf(r[3]), r[4] ? dl(r[3], r[4]) : ""], ["Rendelés 2025", nf(r[4])],
+      ["Átlagos kosár", r[3] ? ft(r[1] / r[3]) : "–"], ["Aktív hónapok", r[5] + " / 12"], ["Részesedés", nf(r[1] / D.kulcs.netto[0] * 100, 2) + "%"]])}`);
+  }
+  if (t === "drv") {
+    const d = D.kiszallitas.soforok.find(x => x.nev === id), e = D.kiszallitas.epod.soforok.find(x => x.nev === id), c = DRV_COL[id] || C.violet;
+    return modal(`<h3><span class="dot" style="background:${c};margin-right:8px"></span>${esc(id)}</h3>
+      ${d ? facts([["Kiszállított rendelés", nf(d.cim)], ["Áruérték", ft(d.netto)], ["Átlag / rendelés", ft(d.atl)], ["Súly", kg(d.kg)], ["100 e Ft feletti rendelés", nf(d.nagy)], ["Budapesten belül", nf(d.bp_pct, 0) + "%"]]) : ""}
+      ${d && D.kiszallitas.sofor_havi[id] ? card("Havonta", "", chart({ type: "cols", h: 170, labels: HO, fy: nf, series: [{ n: id, c, vals: D.kiszallitas.sofor_havi[id] }] })) : ""}
+      ${d ? `<h3 style="font-size:17px;margin-top:12px">Merre jár? (rendelések címe)</h3>${bars(d.top.filter(t => t[0] !== "Budapest").map(([l, v]) => ({ l, v, c })), {})}` : ""}
+      ${e ? `<h3 style="font-size:17px;margin-top:14px">✍️ ePOD (júl. 24-től)</h3>${facts([["Aláírás", nf(e.n)], ["Aláírt érték", ft(e.osszeg)], ["Készpénz", nf(e.kp) + " db", ft(e.kp_ft)], ["Kártya", nf(e.kartya) + " db"], ["Tipikus aláírási idő", hhmm(e["medián_ora"])]])}
+        ${Object.keys(e.autok).length ? `<div class="muted2">Autó a GPS-párosítás szerint: ${Object.entries(e.autok).map(([a, v]) => `${a} (${v})`).join(", ")}</div>` : ""}
+        ${e.iranyok.length ? `<h3 style="font-size:17px;margin-top:12px">Hol írták alá? (GPS)</h3>` + bars(e.iranyok.map(([l, v]) => ({ l, v, c })), {}) : ""}` : ""}`);
+  }
+  if (t === "car") {
+    const a = D.kiszallitas.autok.find(x => x.rendszam === id), c = CAR_COL[a.tipus];
+    return modal(`<h3><span class="dot" style="background:${c};margin-right:8px"></span>${a.tipus} <span class="muted2">${a.rendszam}</span></h3>
+      ${facts([["Megtett út", nf(a.km) + " km"], ["Utak", nf(a.menet)], ["Úton töltött napok", nf(a.napok)], ["Vezetés", nf(a.ora) + " óra"], ["Átlag / nap", nf(a.km_nap) + " km"], ["Rekordnap", nf(a.max_nap[1]) + " km", a.max_nap[0]], ["Tipikus indulás", hhmm(a.indulas)], ["Tipikus utolsó érkezés", hhmm(a.erkezes)]])}
+      ${card("Km havonta", "", chart({ type: "cols", h: 170, labels: HO, fy: nf, ft: v => nf(v) + " km", series: [{ n: a.tipus, c, vals: a.havi }] }))}
+      <h3 style="font-size:17px;margin-top:12px">Hol áll meg a legtöbbet?</h3>${bars(a.celok.map(([l, v]) => ({ l, v, c })), {})}
+      <h3 style="font-size:17px;margin-top:12px">Leghosszabb útjai</h3>${a.leghosszabb.map(l => `<div class="muted2" style="font-size:14px;margin:4px 0">${l[0]} · ${esc(l[1])} → ${esc(l[2])} · <b style="color:var(--text)">${nf(l[3])} km</b></div>`).join("")}`);
+  }
+  if (t === "loc") {
+    const r = D.raktar.lokaciok.lista.find(x => x[0] === id), lst = P().filter(x => x[11] && x[11].split(", ").includes(id)).sort((a, b) => b[4] - a[4]);
+    return modal(`<h3>📍 ${esc(id)}</h3>${r ? facts([["Termékfajta", nf(r[1])], ["Darab", nf(r[2])], ["Becsült súly", kg(r[3])]]) : ""}
+      ${lst.length ? `<h3 style="font-size:17px">Innen fogyott idén a legtöbb</h3>` + bars(lst.slice(0, 15).map(x => ({ l: x[0], v: x[4], open: "prod:" + x[0] })), {}) : ""}`);
+  }
+}
+
+function start() { render(); if (window.snow) try { snow(document.getElementById("snow"), 40); } catch (e) {} }
+unlock();
+</script>
+</body>
+</html>
