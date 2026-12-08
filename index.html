@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#070b18">
 <title>H&T Karácsonyi Kvíz 2026</title>
-<link rel="stylesheet" href="style.css?v=4">
+<link rel="stylesheet" href="style.css?v=5">
 <style>
   body { overscroll-behavior: none; }
   #app { position: relative; z-index: 1; min-height: 100dvh; max-width: 560px; margin: 0 auto; padding: max(16px, env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; }
@@ -73,8 +73,8 @@
 <div id="app"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>if(!window.supabase){document.body.insertAdjacentHTML("beforeend","<p style=\"position:relative;z-index:9;padding:30px;text-align:center\">⚠️ Nem töltődött be a kapcsolat-könyvtár. Frissítsd az oldalt, vagy kapcsold ki a reklámblokkolót.</p>")}</script>
-<script src="questions.js?v=4"></script>
-<script src="common.js?v=4"></script>
+<script src="questions.js?v=5"></script>
+<script src="common.js?v=5"></script>
 <script>
 snow(document.getElementById("snow"), 60);
 const $app = document.getElementById("app");
@@ -319,9 +319,9 @@ function renderBody(q) {
       ${skipBtn ? `<div class="actions">${skipBtn}</div>` : ""}`;
     body.querySelectorAll(".opt").forEach(b => b.onclick = () => submitChoice(q, Number(b.dataset.i), b));
   } else if (q.type === "parosit") {
-    const ch = shuffled(q.choices, q.id);
+    const ch = q.choices === "LOCATIONS" ? LOCATIONS : shuffled(q.choices, q.id);
     body.innerHTML = `<div class="hint" style="margin-top:12px;text-align:left">Minden jó pár ${RULES.pairPts} pont · egyszer küldheted be</div>
-      ${q.pairs.map((p, i) => `<div class="mrow" id="mr${i}">${p.img ? `<img src="${p.img}" alt="">` : `<span class="ph">📦</span>`}<div><b>${esc(p.left)}</b>
+      ${q.pairs.map((p, i) => `<div class="mrow" id="mr${i}">${p.img ? `<img src="${p.img}" alt="">` : `<span class="ph">${p.icon || "📦"}</span>`}<div><b>${esc(p.left)}</b>
         <select data-i="${i}"><option value="">— válassz —</option>${ch.map(c => `<option>${esc(c)}</option>`).join("")}</select></div></div>`).join("")}
       <div class="actions"><button class="btn" id="send">Beküldöm 🧩</button>${skipBtn}</div>`;
     document.getElementById("send").onclick = () => {
