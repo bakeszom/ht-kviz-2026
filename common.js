@@ -152,6 +152,9 @@ window.computeResults = function (players, answers) {
 };
 
 // ---- Segédek ----
+window.devPct = (v, correct) => { if (v === null || v === undefined || v === "" || !correct) return "";
+  const d = (Number(v) - correct) / Math.abs(correct) * 100;
+  return (d > 0 ? "+" : d < 0 ? "−" : "±") + Math.abs(d).toLocaleString("hu-HU", { maximumFractionDigits: Math.abs(d) < 10 ? 1 : 0 }) + "%"; };
 window.fmt = n => (n === null || n === undefined || n === "" ? "–" : Number(n).toLocaleString("hu-HU"));
 window.esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 window.qById = id => QUESTIONS.find(q => q.id === id);
