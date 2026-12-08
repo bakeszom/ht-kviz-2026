@@ -61,14 +61,25 @@ function tokenOk(need, toks, joined) {
   return toks.some(t => lev(t, need) <= tol || (need.length >= 4 && t.length > need.length && lev(t.slice(0, need.length), need) <= tol));
 }
 window.norm = norm;
+// „25 000”, „25.000”, „25e”, „25 ezer”, „1,2 millió” → szám
+function parseNum(input) {
+  const m = String(input || "").toLowerCase().match(/(\d[\d\s.]*(?:,\d+)?)\s*(millió|millio|ezer|m\b|e\b|k\b)?/);
+  if (!m) return null;
+  const num = Number(m[1].replace(/[\s.]/g, "").replace(",", "."));
+  if (isNaN(num)) return null;
+  const mult = !m[2] ? 1 : /^m/.test(m[2]) ? 1e6 : 1e3;
+  return Math.round(num * mult);
+}
+window.parseNum = parseNum;
 window.checkTyped = function (q, input) {
   const s = norm(input);
   if (!s) return false;
   if (q.numeric) {
-    const num = (String(input).match(/\d+/) || [""])[0];
-    return q.accept.some(a => a === num);
+    const n = parseNum(input);
+    return n !== null && q.accept.some(a => Number(a) === n);
   }
   const toks = s.split(" "), joined = s.replace(/ /g, "");
+  if (q.reject && q.reject.some(r => joined.includes(norm(r).replace(/ /g, "")))) return false;
   return q.accept.some(a => norm(a).split(" ").every(need => tokenOk(need, toks, joined)));
 };
 
