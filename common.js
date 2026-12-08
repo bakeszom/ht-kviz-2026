@@ -58,7 +58,7 @@ function tokenOk(need, toks, joined) {
   if (/^\d+$/.test(need)) return toks.some(t => t.split(/\D+/).includes(need));
   if (need.length >= 3 && joined.includes(need)) return true;
   if (toks.includes(need)) return true;
-  const tol = need.length >= 8 ? 2 : need.length >= 4 ? 1 : 0;
+  const tol = need.length >= 6 ? 2 : need.length >= 4 ? 1 : 0;   // 1–2 karakter elütés belefér
   return toks.some(t => lev(t, need) <= tol || (need.length >= 4 && t.length > need.length && lev(t.slice(0, need.length), need) <= tol));
 }
 window.norm = norm;
@@ -180,14 +180,15 @@ window.gameElapsed = g => {
 // Hópelyhek háttér
 window.snow = function (canvas, count = 90) {
   const ctx = canvas.getContext("2d"); let W, H, flakes = [];
-  const resize = () => { W = canvas.width = canvas.offsetWidth * devicePixelRatio; H = canvas.height = canvas.offsetHeight * devicePixelRatio; };
+  const dpr = Math.min(devicePixelRatio || 1, 1.25);
+  const resize = () => { W = canvas.width = canvas.offsetWidth * dpr; H = canvas.height = canvas.offsetHeight * dpr; };
   resize(); addEventListener("resize", resize);
   for (let i = 0; i < count; i++) flakes.push({ x: Math.random(), y: Math.random(), r: Math.random() * 2.2 + .6, s: Math.random() * .0012 + .0004, w: Math.random() * 6.28 });
   (function tick() {
     ctx.clearRect(0, 0, W, H);
     flakes.forEach(f => {
       f.y += f.s; f.w += .01; if (f.y > 1.02) { f.y = -.02; f.x = Math.random(); }
-      ctx.beginPath(); ctx.arc((f.x + Math.sin(f.w) * .01) * W, f.y * H, f.r * devicePixelRatio, 0, 6.28);
+      ctx.beginPath(); ctx.arc((f.x + Math.sin(f.w) * .01) * W, f.y * H, f.r * dpr, 0, 6.28);
       ctx.fillStyle = "rgba(255,255,255,.75)"; ctx.fill();
     });
     requestAnimationFrame(tick);
@@ -204,4 +205,29 @@ window.confetti = function (n = 60) {
     c.style.transform = `rotate(${Math.random() * 360}deg)`; box.appendChild(c);
   }
   setTimeout(() => box.remove(), 3600);
+};
+
+// Nagy forintos tippeknél millióban kérjük a számot (pl. 258,6 → 258 600 000 Ft)
+window.tippScale = q => (q && q.unit === "Ft" && q.value >= 1e7 ? 1e6 : 1);
+window.tippUnit = q => (tippScale(q) > 1 ? "millió Ft" : (q.unit || ""));
+window.parseTipp = (q, str) => { const t = String(str).replace(/\s/g, "").replace(",", "."); const n = parseFloat(t); return isNaN(n) ? null : Math.round(n * tippScale(q)); };
+window.fmtTipp = (q, v) => v == null ? "–" : tippScale(q) > 1 ? (v / 1e6).toLocaleString("hu-HU", { maximumFractionDigits: 1 }) + " M Ft" : fmt(v) + " " + (q.unit || "");
+
+// Az eredményhirdetés idővonala (ms a reveal_at-tól) — a kivetítő és a játékos oldal is ezt használja
+window.revealTimeline = function (results) {
+  const T = [], n = results.rows.length;
+  let t = 0;
+  T.push({ t, k: "cd" }); t += 3600;
+  T.push({ t, k: "intro", txt: "Először a tippkérdések…" }); t += 3000;
+  T.push({ t, k: "tippgrid" }); t += 28000;
+  T.push({ t, k: "bets" }); t += 9000;
+  T.push({ t, k: "intro", txt: "És most… a végeredmény!" }); t += 3500;
+  const rest = results.rows.filter(r => r.rank > 3).reverse();
+  if (rest.length) { rest.forEach((r, i) => T.push({ t: t + i * 1100, k: "rest", upto: i + 1 })); t += rest.length * 1100 + 2600; }
+  T.push({ t, k: "pod", show: 3 }); t += 3500;
+  T.push({ t, k: "pod", show: 2 }); t += 3800;
+  T.push({ t, k: "drum" }); t += 3000;
+  T.push({ t, k: "pod", show: 1 }); t += 9000;
+  T.push({ t, k: "final" });
+  return T;
 };
