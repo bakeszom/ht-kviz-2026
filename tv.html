@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>H&T Kvíz 2026 — Eredményjelző</title>
-<link rel="stylesheet" href="style.css?v=13">
+<link rel="stylesheet" href="style.css?v=14">
 <style>
   html, body { overflow: hidden; background: #000; }
   #stage { position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px; transform-origin: center; overflow: hidden;
@@ -77,12 +77,14 @@
   .pod.p3 .blk { height: 220px; background: linear-gradient(180deg, #ffc28a, #cd7f32); }
   .pod.hidden { visibility: hidden; }
   @keyframes rise { from { transform: scaleY(0); transform-origin: bottom; } to { transform: scaleY(1); transform-origin: bottom; } }
-  .tgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; text-align: left; }
-  .tcard { background: rgba(255,255,255,.07); border: 2px solid rgba(255,255,255,.12); border-radius: 22px; padding: 14px 18px; cursor: pointer; animation: drop .8s cubic-bezier(.2,1.4,.4,1) both; }
+  .tgrid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; text-align: left; }
+  .swbtn { position: absolute; right: 30px; bottom: 24px; z-index: 6; font: inherit; font-size: 26px; font-weight: 800; padding: 12px 22px; border-radius: 16px; border: 2px solid rgba(255,255,255,.25); background: rgba(255,255,255,.1); color: #fff; cursor: pointer; }
+  .tcard { min-width: 0; background: rgba(255,255,255,.07); border: 2px solid rgba(255,255,255,.12); border-radius: 20px; padding: 12px 14px; cursor: pointer; animation: drop .8s cubic-bezier(.2,1.4,.4,1) both; }
   .tcard:hover { border-color: var(--gold); }
-  .tqs { font-size: 22px; font-weight: 800; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .tval { font-size: 46px; color: var(--gold); line-height: 1.1; margin: 2px 0 6px; }
-  .trow { display: flex; justify-content: space-between; gap: 10px; font-size: 22px; font-weight: 800; padding: 3px 0; }
+  .tqs { font-size: 23px; font-weight: 800; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tval { font-size: 54px; color: var(--gold); line-height: 1.1; margin: 2px 0 6px; }
+  .trow { display: flex; justify-content: space-between; gap: 8px; font-size: 22px; white-space: nowrap; padding: 5px 0; font-weight: 800; padding: 3px 0; }
+  .trow > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
   .trow small { color: var(--muted); font-weight: 700; }
   .trow.win { color: var(--gold2); }
   .tov { position: absolute; inset: 0; z-index: 20; background: rgba(5,8,18,.88); display: grid; place-items: center; }
@@ -95,14 +97,15 @@
 <div id="stage"><canvas class="snow" id="snow"></canvas><div class="scene" id="scene"></div><div id="pause"></div><div id="tov"></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="lib/qrcode.js"></script>
-<script src="questions.js?v=13"></script>
-<script src="common.js?v=13"></script>
+<script src="questions.js?v=14"></script>
+<script src="common.js?v=14"></script>
 <script>
 const $s = document.getElementById("scene"), $stage = document.getElementById("stage");
 function fit() { const k = Math.min(innerWidth / 1920, innerHeight / 1080); $stage.style.transform = `translate(-50%,-50%) scale(${k})`; }
 addEventListener("resize", fit); fit();
 snow(document.getElementById("snow"), 140);
 
+let feedSig = "";
 let game = null, players = [], answers = [], events = [], scene = "", sceneKey = "", results = null, revealTimer = null;
 
 function qrSvg(url) { const q = qrcode(0, "M"); q.addData(url); q.make(); return q.createSvgTag({ cellSize: 10, margin: 0, scalable: true }); }
@@ -112,7 +115,7 @@ async function poll() {
     const [g, ps, ev] = await Promise.all([loadGame(), loadPlayers(), loadEvents(8)]);
     game = g; players = ps.filter(p => !p.kicked); events = ev;
     if (game.phase === "reveal" && !results) { answers = await loadAnswers(); results = computeResults(await loadPlayers(), answers); }
-    if (game.phase !== "reveal") results = null;
+    if (game.phase !== "reveal") { results = null; finalView = "board"; }
   } catch (e) { console.warn(e); }
   route();
 }
@@ -180,6 +183,7 @@ function drawRun() {
         <div class="sub" style="margin-top:26px;font-size:24px">A nevek az eredményhirdetésen derülnek ki. A tippkérdések pontjai még nincsenek benne!</div></div>
     </div>
     <div class="feed"><div class="lbl">ÉLŐ</div><div class="items" id="feed"></div></div>`;
+  feedSig = "";
   }
   const el = gameElapsed(game);
   document.getElementById("clk").textContent = mmss(el);
@@ -196,7 +200,8 @@ function drawRun() {
   sorted.forEach(p => { const r = document.getElementById("rn-" + p.id); if (r) r.style.left = (p.finished_at ? 100 : Math.min(100, (p.done_count || 0) / QUESTIONS.length * 100)) + "%"; });
   const top = [...players].sort((a, b) => b.score - a.score).slice(0, 5);
   document.getElementById("top5").innerHTML = top.map((p, i) => `<div class="t5"><span class="rk">${i + 1}.</span><span class="nm">? ? ?</span><span class="pt">${fmt(p.score)}</span></div>`).join("");
-  document.getElementById("feed").innerHTML = events.slice(0, 6).map(e => `<span>${esc(e.text)}</span>`).join("");
+  const fh = events.slice(0, 6).map(e => `<span>${esc(e.text)}</span>`).join("");
+  if (fh !== feedSig) { feedSig = fh; document.getElementById("feed").innerHTML = fh; }
 }
 let firstCount = 0;
 setInterval(async () => { if (scene === "run") { const { count } = await sb.from("kviz_answers").select("*", { count: "exact", head: true }).eq("first_typed", true); firstCount = count || 0; } }, 5000);
@@ -221,17 +226,7 @@ function drawReveal() {
   const R = results;
   if (cur.k === "cd") { const left = Math.max(1, Math.ceil((3600 - el) / 1200)); $s.innerHTML = `<div class="mid"><div class="huge display zoom">${left}</div></div>`; return; }
   if (cur.k === "intro") { $s.innerHTML = `<div class="mid"><div class="title display zoom">${cur.txt}</div></div>`; return; }
-  if (cur.k === "tippgrid") {
-    const L = R.tippReveal;
-    $s.innerHTML = `<div style="text-align:center"><div class="title display zoom" style="font-size:72px">🎯 A tippkérdések — top 3</div>
-      <div class="sub" style="font-size:24px;margin:4px 0 18px">👑 = legközelebbi (+${RULES.tippClosest}) · kattints egy kártyára a teljes listáért</div>
-      <div class="tgrid">${L.map((x, i) => { const top = x.list.filter(l => l.value != null).slice(0, 3);
-        return `<div class="tcard" style="animation-delay:${i * 0.35}s" onclick="openTipp(${i})"><div class="tqs">${esc(x.q.short || x.q.q)}</div>
-          <div class="tval display">${esc(fmtTipp(x.q, x.q.value))}</div>
-          ${top.length ? top.map((l, k) => `<div class="trow ${l.closest ? "win" : ""}"><span>${["🥇", "🥈", "🥉"][k]} ${l.closest ? "👑 " : ""}${esc(l.name)}</span><span>${esc(fmtTipp(x.q, l.value))} <small>${devPct(l.value, x.q.value)}</small></span></div>`).join("") : `<div class="trow">nem tippelt senki</div>`}</div>`; }).join("")}</div></div>`;
-    setTimeout(() => confetti(60), 4500);
-    return;
-  }
+  if (cur.k === "tippgrid") { $s.innerHTML = tippGrid(true); setTimeout(() => confetti(60), 4500); return; }
   if (cur.k === "tipp") {
     const x = R.tippReveal[cur.i];
     const winners = x.list.filter(l => l.closest);
@@ -256,10 +251,22 @@ function drawReveal() {
   if (cur.k === "drum") { $s.innerHTML = podium(2, `<div class="title display zoom" style="font-size:100px">🥁 És az idei győztes…</div>`); return; }
   if (cur.k === "pod") { $s.innerHTML = podium(cur.show); if (cur.show === 1) { confetti(200); setTimeout(() => confetti(200), 1500); } return; }
   if (cur.k === "final") {
-    $s.innerHTML = `<div style="text-align:center"><div class="title display" style="font-size:84px">🏆 KVÍZ VÉGEREDMÉNY 2026</div>
+    if (finalView === "tipp") { $s.innerHTML = tippGrid(false) + `<button class="swbtn" onclick="setFinal('board')">🏆 Végeredmény</button>`; return; }
+    $s.innerHTML = `<button class="swbtn" onclick="setFinal('tipp')">🎯 Tippek</button><div style="text-align:center"><div class="title display" style="font-size:84px">🏆 KVÍZ VÉGEREDMÉNY 2026</div>
       <div class="sub" style="margin:10px 0 26px">kvíz + sorozat + tippek + fogadás = <b class="gold">alappontszám</b> a buli-pontokhoz</div>
       <div class="board" style="margin:0 auto">${R.rows.map(r => `<div class="brow" style="${r.rank <= 3 ? "background:rgba(245,197,66,.16)" : ""}"><span class="rk">${["🥇", "🥈", "🥉"][r.rank - 1] || r.rank + "."}</span><span>${esc(r.p.name)}</span><span class="pt">${fmt(r.total)}</span></div>`).join("")}</div></div>`;
   }
+}
+let finalView = "board";
+function setFinal(v) { finalView = v; sceneKey = ""; drawReveal(); }
+function tippGrid(anim) {
+  const L = results.tippReveal;
+  return `<div style="text-align:center"><div class="title display ${anim ? "zoom" : ""}" style="font-size:64px">🎯 A tippkérdések — top 3</div>
+    <div class="sub" style="font-size:22px;margin:2px 0 12px">👑 = legközelebbi (+${RULES.tippClosest}) · kattints egy kártyára a teljes listáért</div>
+    <div class="tgrid">${L.map((x, i) => { const top = x.list.filter(l => l.value != null).slice(0, 3);
+      return `<div class="tcard" style="${anim ? `animation-delay:${i * 0.3}s` : "animation:none"}" onclick="openTipp(${i})"><div class="tqs">${esc(x.q.short || x.q.q)}</div>
+        <div class="tval display">${esc(fmtTipp(x.q, x.q.value))}</div>
+        ${top.length ? top.map((l, k) => `<div class="trow ${l.closest ? "win" : ""}"><span>${["🥇", "🥈", "🥉"][k]} ${l.closest ? "👑 " : ""}${esc(l.name)}</span><span>${esc(fmtTipp(x.q, l.value))} <small>${devPct(l.value, x.q.value)}</small></span></div>`).join("") : `<div class="trow">nem tippelt senki</div>`}</div>`; }).join("")}</div></div>`;
 }
 function openTipp(i) {
   const x = results.tippReveal[i]; const box = document.getElementById("tov");

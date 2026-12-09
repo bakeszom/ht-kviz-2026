@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#070b18">
 <title>H&T Karácsonyi Kvíz 2026</title>
-<link rel="stylesheet" href="style.css?v=13">
+<link rel="stylesheet" href="style.css?v=14">
 <style>
   body { overscroll-behavior: none; }
   #app { position: relative; z-index: 1; min-height: 100dvh; max-width: 560px; margin: 0 auto; padding: max(16px, env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; }
@@ -42,6 +42,19 @@
   .tag-choice { background: rgba(255,159,67,.16); border-color: rgba(255,159,67,.55); color: #ffc58f; }
   .tries { margin-left: auto; letter-spacing: .12em; }
   .tries i { font-style: normal; color: var(--gold); } .tries i.off { color: rgba(255,255,255,.2); }
+  .rstep, .rtype { display: flex; gap: 10px; align-items: flex-start; text-align: left; margin-top: 10px; font-size: 15.5px; line-height: 1.4; }
+  .rstep > b { flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--gold); color: #1b1300; display: grid; place-items: center; font-size: 14px; }
+  .rtype .pill { flex: none; font-size: 11.5px; padding: 4px 8px; margin-top: 1px; min-width: 104px; justify-content: center; }
+  .rico { flex: none; width: 26px; text-align: center; font-size: 18px; }
+  .rhead { text-align: left; font-weight: 900; color: var(--gold2); margin-top: 16px; font-size: 15px; text-transform: uppercase; letter-spacing: .05em; }
+  .rmax { margin-top: 16px; padding: 12px; border-radius: 14px; background: rgba(245,197,66,.12); border: 1px solid rgba(245,197,66,.4); text-align: left; font-size: 15.5px; line-height: 1.4; }
+  @media (max-width: 359px) {
+    #app { padding-left: 10px; padding-right: 10px; }
+    .qcard { padding: 16px 12px; } .qtext { font-size: 19px !important; }
+    .opt { font-size: 15.5px; padding: 12px 12px; } .btn { font-size: 16px; padding: 14px 12px; }
+    .rtype { flex-direction: column; gap: 4px; } .rtype .pill { min-width: 0; }
+    .logo { font-size: 34px !important; }
+  }
   .tag-tudas { background: rgba(245,197,66,.15); border-color: rgba(245,197,66,.45); color: var(--gold2); }
   .actions { display: grid; gap: 10px; margin-top: 16px; }
   .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
@@ -78,9 +91,9 @@
 <div id="app"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>if(!window.supabase){document.body.insertAdjacentHTML("beforeend","<p style=\"position:relative;z-index:9;padding:30px;text-align:center\">⚠️ Nem töltődött be a kapcsolat-könyvtár. Frissítsd az oldalt, vagy kapcsold ki a reklámblokkolót.</p>")}</script>
-<script src="products.js?v=13"></script>
-<script src="questions.js?v=13"></script>
-<script src="common.js?v=13"></script>
+<script src="products.js?v=14"></script>
+<script src="questions.js?v=14"></script>
+<script src="common.js?v=14"></script>
 <script>
 snow(document.getElementById("snow"), 35);
 const $app = document.getElementById("app");
@@ -190,32 +203,37 @@ function betsForm() {
   const opt = (list, sel) => `<option value="">— válassz —</option>` + list.map(p => `<option value="${p.id}" ${sel === p.id ? "selected" : ""}>${esc(p.name)}</option>`).join("");
   return `<div class="card" style="text-align:left">
     <div class="display gold" style="font-size:26px">🎰 Titkos fogadás</div>
-    <div class="hint">Senki nem látja, mire tettél. A végén derül ki!</div>
+    <div class="hint" style="text-align:left">Senki nem látja, mire tettél. A végén derül ki! Csak játék — a kvíz előtt kell megtenni.</div>
+    <div class="hint" style="text-align:left;margin-top:6px">ℹ️ ${QUESTIONS.length} kérdés lesz, a tökéletes játék kb. <b>${fmt(Math.round(maxPoints() / 500) * 500)} pont</b>. A győztesnek jó eséllyel ennek nagyjából a fele jön össze.</div>
     <label class="f">Ki nyeri a kvízt? <span class="gold">+${RULES.betWinner}</span></label>
     <select id="bw">${opt(players, b.winner)}</select>
     <label class="f">Ki lesz az utolsó? <span class="gold">+${RULES.betLast}</span></label>
     <select id="bl">${opt(others, b.last)}</select>
     <label class="f">Hány pontja lesz a győztesnek? <span class="gold">+${RULES.betScore}</span> a legközelebbinek</label>
-    <input id="bs" inputmode="numeric" placeholder="pl. 2500" value="${b.score ?? ""}">
+    <input id="bs" inputmode="numeric" placeholder="pl. 2300" value="${b.score ?? ""}">
     <div class="actions"><button class="btn" id="saveBets">${me.bets ? "Fogadás frissítése" : "Megteszem a tétet"}</button></div>
     <div class="feedback good" id="betMsg">${me.bets ? "✓ A fogadásod rögzítve." : ""}</div>
   </div>`;
 }
 function rulesCard() {
-  return `<div class="card rules"><div class="display gold" style="font-size:24px">📜 Szabályok</div>
-  <ul>
-    <li><b>${QUESTIONS.length} kérdés</b>, kérdésenként <b>1 perc</b> (a bónusz-tippeseknél 90 mp). Mindenki a saját tempójában halad.</li>
-    <li><b>Tudáskérdés — 3 próba</b> (a kérdés tetején látod, mennyi maradt): beírva elsőre <b>${RULES.typed[0]}</b> + gyorsasági bónusz (max ${RULES.speedMax}), másodikra <b>${RULES.typed[1]}</b>, a 3. próbára jön a 6 opció (<b>${RULES.options[0]}</b>).</li>
-    <li>Ha nem tudod: <b>„Kérem a 6 opciót”</b> — rögtön választhatsz (<b>${RULES.options[0]}</b>, utána <b>${RULES.options[1]}</b>).</li>
-    <li><b>Nagy forintos tippeknél</b> millióban írd a számot (pl. 45,5 = 45,5 millió Ft).</li>
-    <li><b>Lokációs kérdésnél</b> elég elkezdeni pötyögni (pl. „C50”), és kiválasztod a listából.</li>
-    <li><b>Választós kérdés</b> (narancs keret): egy bökés, egy esély — általában ${60} pont.</li>
-    <li><b>Párosítós kérdés:</b> minden jó pár ${RULES.pairPts} pont.</li>
-    <li><b>Tippkérdés:</b> egy szám, egy próba. 10%-on belül ${RULES.tippBands[0].pts}, 25%-on belül ${RULES.tippBands[1].pts}, 50%-on belül ${RULES.tippBands[2].pts} pont, a legközelebbi +${RULES.tippClosest}. A végén derül ki!</li>
-    <li><b>Sorozat:</b> 5 elsőre beírt jó válasz egymás után +${RULES.streak[0].bonus}, 10 egymás után +${RULES.streak[1].bonus}.</li>
-    <li><b>Duplázó:</b> egyszer bekapcsolhatod — dupla pont, de ha 0 lesz belőle, ${RULES.doubleFail}.</li>
-    <li><b>„Később”:</b> átugorhatod a kérdést, a maradék időd megmarad, a végén visszatérhetsz.</li>
-  </ul></div>`;
+  const mx = fmt(Math.round(maxPoints() / 500) * 500), mins = Math.round(totalTimeMs() / 60000);
+  const vp = QUESTIONS.filter(q => q.type === "valaszt").map(q => q.points || 60);
+  return `<div class="card rules"><div class="display gold" style="font-size:26px">📖 Hogyan megy a játék?</div>
+  <div class="rstep"><b>1.</b><span><b>${QUESTIONS.length} kérdés</b> a cégről: raktár, termékek, vevők, kiszállítás, beszerzés. A saját telefonodon válaszolsz, a <b>saját tempódban</b>.</span></div>
+  <div class="rstep"><b>2.</b><span>Minden kérdésre <b>1 perced</b> van — a csík felül mutatja, mennyi maradt. Ha lejár, jön a következő. Az egész legfeljebb kb. ${mins} perc.</span></div>
+  <div class="rstep"><b>3.</b><span>A pontjaidat a <b>jobb felső sarokban</b> látod. A kivetítőn név nélkül megy a verseny — a végén derül ki, ki hol végzett.</span></div>
+  <div class="rhead">Négyféle kérdés van</div>
+  <div class="rtype"><span class="pill tag-tudas">🧠 BEÍRÓS</span><span>Írd be a választ. <b>3 próbád</b> van: elsőre <b>${RULES.typed[0]}</b>, másodikra <b>${RULES.typed[1]}</b> pont, harmadikra 6 válaszból választhatsz (<b>${RULES.options[0]}</b> pont). Ha elsőre gyorsan megvan, még <b>+${RULES.speedMax}</b> jár. Kis elírás nem baj.</span></div>
+  <div class="rtype"><span class="pill tag-choice">👆 VÁLASZTÓS</span><span>Narancs keret. <b>Egyszer</b> bökhetsz. ${Math.min(...vp)}–${Math.max(...vp)} pont.</span></div>
+  <div class="rtype"><span class="pill tag-tudas">🧩 PÁROSÍTÓS</span><span>Minden jó pár <b>${RULES.pairPts}</b> pont.</span></div>
+  <div class="rtype"><span class="pill tag-tipp">🎯 TIPPELŐS</span><span>Egy számot írsz be. Minél közelebb vagy, annál több pont (max <b>${RULES.tippBands[0].pts}</b>), a legközelebbi még <b>+${RULES.tippClosest}</b>-et kap. Ezek pontja <b>csak a végén</b> derül ki!</span></div>
+  <div class="rhead">Extrák</div>
+  <div class="rtype"><span class="rico">🔥</span><span><b>Sorozat:</b> 5 beírós kérdés egymás után elsőre jó → <b>+${RULES.streak[0].bonus}</b>, 10 egymás után → <b>+${RULES.streak[1].bonus}</b>.</span></div>
+  <div class="rtype"><span class="rico">🃏</span><span><b>Duplázó:</b> egyetlen kérdésnél bekapcsolhatod. Dupla pontot ér, de ha rossz lesz, <b>${RULES.doubleFail}</b>.</span></div>
+  <div class="rtype"><span class="rico">⏭️</span><span><b>Később:</b> ha nem megy, tedd félre — a végén visszajön, a maradék időddel.</span></div>
+  <div class="rtype"><span class="rico">🎁</span><span><b>Bónusz-tipp:</b> pár kérdés után jön egy ráadás tipp, ha eltalálod, <b>+50</b>.</span></div>
+  <div class="rmax">🏆 A tökéletes játék kb. <b>${mx} pont</b> lenne. Ezt senki nem éri el — a győztesnek jó eséllyel ennek <b>nagyjából a fele</b> lesz.</div>
+  </div>`;
 }
 function renderLobby() {
   $app.innerHTML = `<div class="center fadein" style="justify-content:flex-start;gap:14px">
@@ -297,7 +315,7 @@ function renderPlay() {
       ${st.skipped.length ? `<div class="barlbl"><span>⏭️ Kihagyva: ${st.skipped.length}</span><span></span></div>` : ""}
     </div>
     <div class="card qcard fadein" id="qc">
-      <div class="qmeta"><span class="pill ${isTipp ? "tag-tipp" : q.type === "valaszt" ? "tag-choice" : "tag-tudas"}">${({ tipp: "🎯 TIPP", tudas: "🧠 TUDÁS", valaszt: "👆 VÁLASZTÓS", parosit: "🧩 PÁROSÍTÓS" })[q.type]}</span>${s.doubled ? `<span class="pill" style="color:var(--gold)">✖️2 DUPLÁZÓ</span>` : ""}<span class="pill tries" id="tries"></span></div>
+      <div class="qmeta"><span class="pill ${isTipp ? "tag-tipp" : q.type === "valaszt" ? "tag-choice" : "tag-tudas"}">${({ tipp: "🎯 TIPPELŐS", tudas: "🧠 BEÍRÓS", valaszt: "👆 VÁLASZTÓS", parosit: "🧩 PÁROSÍTÓS" })[q.type]}</span>${s.doubled ? `<span class="pill" style="color:var(--gold)">✖️2 DUPLÁZÓ</span>` : ""}<span class="pill tries" id="tries"></span></div>
       <div class="qtext">${esc(q.q)}</div>
       ${q.img ? `<img src="${q.img}" alt="" style="display:block;margin:14px auto 0;max-height:170px;max-width:100%;border-radius:14px;background:#fff;padding:6px">` : ""}
       ${!started && canDouble ? `<div class="dbl ${s.armed ? "on" : ""}" id="dbl"><span>🃏 Duplázó joker ${st.doubleUsed ? "" : "(1×)"}</span><span class="switch"></span></div>` : ""}
@@ -329,7 +347,7 @@ function renderBody(q) {
   const s = st.q[q.id], body = document.getElementById("body");
   const skipBtn = canSkip() ? `<button class="btn ghost" id="skip">⏭️ Később</button>` : "";
   if (q.type === "tipp") {
-    body.innerHTML = `<div style="position:relative;margin-top:16px"><input id="ans" inputmode="decimal" autocomplete="off" placeholder="${tippScale(q) > 1 ? "Millióban, pl. 45,5" : "Tipped (szám)"}"><span class="unit">${esc(tippUnit(q))}</span></div>
+    body.innerHTML = `<div style="position:relative;margin-top:16px"><input id="ans" inputmode="decimal" autocomplete="off" placeholder="${tippScale(q) > 1 ? "pl. 45,5" : "Tipped (szám)"}"><span class="unit">${esc(tippUnit(q))}</span></div>
       ${tippScale(q) > 1 ? `<div class="hint" style="margin-top:6px;text-align:left">Millió forintban írd: pl. <b>45,5</b> = 45 500 000 Ft</div>` : ""}
       <div class="actions"><button class="btn" id="send">Tippelek 🎯</button>${skipBtn}</div>`;
     const inp = document.getElementById("ans");
@@ -484,7 +502,7 @@ function renderBonus(q, status, pts, firstTyped) {
   fb(okTxt, status === "correct" ? "good" : "bad");
   const box = document.createElement("div"); box.className = "card fadein"; box.style.cssText = "margin-top:14px;border-color:rgba(90,169,255,.5)";
   box.innerHTML = `<div class="pill tag-tipp">🎯 BÓNUSZ-TIPP</div><div style="font-weight:800;font-size:19px;margin:10px 0">${esc(b.q)}</div>
-    <div style="position:relative"><input id="bon" inputmode="decimal" autocomplete="off" placeholder="${tippScale(b) > 1 ? "Millióban, pl. 120,5" : "Tipped (szám)"}"><span class="unit">${esc(tippUnit(b))}</span></div>
+    <div style="position:relative"><input id="bon" inputmode="decimal" autocomplete="off" placeholder="${tippScale(b) > 1 ? "pl. 120,5" : "Tipped (szám)"}"><span class="unit">${esc(tippUnit(b))}</span></div>
     <div class="hint" style="margin-top:6px">${Math.round(b.pct * 100)}%-on belül +${b.pts} pont</div>
     <div class="actions"><button class="btn" id="bsend">Tippelek 🎯</button><button class="btn ghost" id="bskip">Kihagyom</button></div>`;
   document.getElementById("qc").appendChild(box);

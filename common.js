@@ -231,3 +231,16 @@ window.revealTimeline = function (results) {
   T.push({ t, k: "final" });
   return T;
 };
+
+// Elméleti maximum (tökéletes játék) — a szabályoknál és a fogadásnál mutatjuk
+window.maxPoints = function () {
+  let m = 0, best = 0, tud = 0;
+  QUESTIONS.forEach(q => {
+    let p = q.type === "tudas" ? RULES.typed[0] + RULES.speedMax : q.type === "valaszt" ? (q.points || 60) : q.type === "parosit" ? RULES.pairPts * q.pairs.length : RULES.tippBands[0].pts + RULES.tippClosest;
+    if (q.type === "tudas") tud++;
+    if (q.type !== "tipp") best = Math.max(best, p);
+    m += p + (q.bonus ? q.bonus.pts : 0);
+  });
+  RULES.streak.forEach(x => { if (tud >= x.at) m += x.bonus; });
+  return m + best + RULES.betWinner + RULES.betLast + RULES.betScore;
+};
