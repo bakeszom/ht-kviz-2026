@@ -693,7 +693,7 @@ async function renderMyResults() {
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px">
         <a class="btn ghost" onclick="document.getElementById('eredmeny').scrollIntoView({behavior:'smooth'})" style="text-decoration:none;font-size:15px;padding:12px">🏆 Eredményeim</a>
         <a class="btn ghost" href="buli.html#rang" style="text-decoration:none;font-size:15px;padding:12px">🍻 Buli-ranglista</a></div>
-      <a class="btn green" href="buli.html" style="width:100%;margin-top:10px;text-decoration:none;font-size:19px">🎮 Játékok, sörpong, kérdések →</a>
+      <a class="btn green" href="buli.html?v=16" style="width:100%;margin-top:10px;text-decoration:none;font-size:19px">🎮 Játékok, sörpong, kérdések →</a>
       <div class="hint" style="margin-top:10px">🔑 Visszalépő kódod: <b style="color:var(--gold)">${playerCode(me.id)}</b></div></div>
     <div class="card" id="eredmeny" style="text-align:center"><div class="muted">A végeredményed</div>
       <div class="display gold" style="font-size:56px">${r ? r.rank + ". hely" : "–"}</div>

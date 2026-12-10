@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#070b18">
 <title>H&T Buli 2026 🍻</title>
-<link rel="stylesheet" href="style.css?v=15">
+<link rel="stylesheet" href="style.css?v=16">
 <style>
   body { overscroll-behavior: none; }
   #app { position: relative; z-index: 1; min-height: 100dvh; max-width: 560px; margin: 0 auto; padding: max(14px, env(safe-area-inset-top)) 14px calc(28px + env(safe-area-inset-bottom)); }
@@ -65,10 +65,10 @@
 <canvas class="snow" id="snow"></canvas>
 <div id="app"><p class="hint" style="text-align:center;margin-top:30vh">Betöltés…</p></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="questions.js?v=15"></script>
-<script src="common.js?v=15"></script>
-<script src="mini-data.js?v=15"></script>
-<script src="buli-cards.js?v=15"></script>
+<script src="questions.js?v=16"></script>
+<script src="common.js?v=16"></script>
+<script src="mini-data.js?v=16"></script>
+<script src="buli-cards.js?v=16"></script>
 <script>
 try { snow(document.getElementById("snow"), 25); } catch (e) {}
 const $app = document.getElementById("app");
@@ -145,7 +145,7 @@ function pgGames() {
   if (!MINI) { $app.innerHTML = head("🎮 Minijátékok") + `<div class="card" style="text-align:center"><div style="font-size:48px">🔒</div><p>${esc(miniErr)}</p><button class="btn" onclick="unlockMini().then(render)">🔄 Újrapróbálom</button></div>`; return; }
   const lad = myMini("mg_lepcso");
   $app.innerHTML = head("🎮 Minijátékok") + `<div class="stack">
-    <a class="tile ${lad ? "done" : ""}" href="#lepcso"><span class="ic">🪜</span><span><b>Kvízlépcső</b><small>10 egyre nehezebb kérdés. Egy rossz válasz és vége — de amit addig gyűjtöttél, megmarad. Egyszer játszható!</small></span><span class="rt">${lad ? fmt(lad.points) + " p ✓" : "max " + ladderMax()}</span></a>
+    <a class="tile ${lad ? "done" : ""}" href="#lepcso"><span class="ic">🪜</span><span><b>Kvízlépcső</b><small>10 egyre nehezebb kérdés. Egy rossz válasz és vége — de amit addig gyűjtöttél, megmarad. Újrapróbálható, kevesebb pontért.</small></span><span class="rt">${lad ? fmt(lad.points) + " p ✓" : "max " + ladderMax()}</span></a>
     <div class="hint" style="margin-top:6px"><b style="color:var(--text)">🎯 Tippjátékok</b> — számokat tippelsz, menet közben nem látod, melyikre mennyit kaptál. A végén megkapod az összpontszámot: ha tetszik, elfogadod (és megnézheted a megoldásokat), ha nem, újrakezded. Játékonként 3 próba van.</div>
     ${MINI.packs.map(p => { const f = myMini(p.id), t = (L[p.id] || {}).tries || 0; return `<a class="tile ${f ? "done" : ""}" href="#tipp/${p.id}"><span class="ic">${p.ico}</span><span><b>${esc(p.nev)}</b><small>${esc(p.leir)}${!f && t ? ` · ${t}/3 próba elhasználva` : ""}</small></span><span class="rt">${f ? fmt(f.points) + " p ✓" : "max " + packMax(p)}</span></a>`; }).join("")}
   </div>`;
@@ -170,7 +170,8 @@ function pgTipp(id) {
     $app.innerHTML = H + `<div class="card" style="text-align:center"><div class="hint">Elfogadott eredményed</div><div class="big">${fmt(fin.points)}</div><div class="hint">a ${packMax(p)} pontból</div></div>
       <div class="stack" style="margin-top:12px">${p.q.map((q, i) => { const pt = miniTippPts(vals[i], q.v); return `<div class="res" style="border-color:${pt >= 35 ? "rgba(47,191,113,.6)" : pt > 0 ? "rgba(245,197,66,.5)" : "rgba(226,59,59,.45)"}"><div class="l"><span>${i + 1}. ${esc(q.q)}</span><span style="color:${pt ? "var(--green)" : "var(--muted)"}">+${pt}</span></div>
         <small>Te: <b style="color:var(--text)">${vals[i] == null ? "–" : nf(vals[i]) + " " + esc(q.u)}</b>${vals[i] != null ? ` (${devPct(vals[i], q.v)})` : ""} · Helyes: <b style="color:var(--gold2)">${nf(q.v)} ${esc(q.u)}</b><br>${esc(q.a)}</small></div>`; }).join("")}</div>
-      <div class="actions"><a class="btn ghost" href="#jatek" style="text-decoration:none">← Többi játék</a></div>`;
+      <div class="actions">${can ? `<button class="btn" id="re">🔁 Újra megpróbálom — ${Math.round(mult * 100)}%-os pontokért</button><div class="hint" style="text-align:center">Az újrajátszásnál minden lépcső csak ${Math.round(mult * 100)}%-ot ér (max ${Math.round(ladderMax() * mult)} pont). A <b style="color:var(--text)">jobbik eredményed</b> számít, rontani nem tudsz. ${MULT.length - plays} próbád van még.</div>` : ""}<a class="btn ghost" href="#jatek" style="text-decoration:none">← Többi játék</a></div>`;
+    const re = document.getElementById("re"); if (re) re.onclick = () => { L.lepcso = { i: 0, stage: "play", again: true }; saveL(); render(); scrollTo(0, 0); };
     return;
   }
   if (S.stage === "intro") {
@@ -212,34 +213,38 @@ function pgTipp(id) {
 function pgLadder() {
   if (!MINI) return pgGames();
   const Q = MINI.ladder, fin = myMini("mg_lepcso"), H = head("🪜 Kvízlépcső", "#jatek");
+  const MULT = [1, 0.5, 0.25], d0 = (fin && fin.attempts && fin.attempts[0]) || {}, plays = d0.plays || (fin ? 1 : 0);
+  const again = !!(L.lepcso && L.lepcso.again);            // épp újrajátszik
+  const mult = MULT[Math.min(plays, MULT.length - 1)], val = i => Math.round(LADDER_PTS[i] * mult);
   const S = L.lepcso = L.lepcso || { i: 0, stage: "intro" };
-  const stepsHtml = (cur, failed) => `<div class="steps">${LADDER_PTS.map((v, i) => `<div class="${i < cur ? "ok" : i === cur ? (failed ? "no" : "cur") : ""}"><span>${i + 1}. lépcső</span><span>+${v}</span></div>`).reverse().join("")}</div>`;
-  if (fin) {
-    const d = (fin.attempts && fin.attempts[0]) || {}, n = d.reached || 0;
+  const stepsHtml = (cur, failed) => `<div class="steps">${LADDER_PTS.map((v, i) => `<div class="${i < cur ? "ok" : i === cur ? (failed ? "no" : "cur") : ""}"><span>${i + 1}. lépcső</span><span>+${again || !fin ? val(i) : v}</span></div>`).reverse().join("")}</div>`;
+  if (fin && !again) {
+    const d = d0, n = d.reached || 0, can = plays < MULT.length && n < Q.length;
     $app.innerHTML = H + `<div class="card" style="text-align:center"><div class="hint">${n >= Q.length ? "Felértél a tetejére! 🏔️" : n + ". lépcsőig jutottál"}</div><div class="big">${fmt(fin.points)}</div><div class="hint">pont a ${ladderMax()}-ből</div>${stepsHtml(n, n < Q.length)}</div>
       <div class="stack" style="margin-top:12px">${Q.slice(0, Math.min(Q.length, n + 1)).map((q, i) => `<div class="res"><div class="l"><span>${i + 1}. ${esc(q.q)}</span><span>${i < n ? "✅" : "❌"}</span></div><small>Helyes: <b style="color:var(--gold2)">${esc(q.o[q.c])}</b> — ${esc(q.a)}</small></div>`).join("")}</div>
-      <div class="actions"><a class="btn ghost" href="#jatek" style="text-decoration:none">← Többi játék</a></div>`;
+      <div class="actions">${can ? `<button class="btn" id="re">🔁 Újra megpróbálom — ${Math.round(mult * 100)}%-os pontokért</button><div class="hint" style="text-align:center">Az újrajátszásnál minden lépcső csak ${Math.round(mult * 100)}%-ot ér (max ${Math.round(ladderMax() * mult)} pont). A <b style="color:var(--text)">jobbik eredményed</b> számít, rontani nem tudsz. ${MULT.length - plays} próbád van még.</div>` : ""}<a class="btn ghost" href="#jatek" style="text-decoration:none">← Többi játék</a></div>`;
+    const re = document.getElementById("re"); if (re) re.onclick = () => { L.lepcso = { i: 0, stage: "play", again: true }; saveL(); render(); scrollTo(0, 0); };
     return;
   }
   if (S.stage === "intro") {
     $app.innerHTML = H + `<div class="card"><div class="q" style="margin-top:0">10 kérdés, egyre nehezebbek.</div>
       <p class="hint">Mindegyiknél 4 válaszból választasz. Minden jó válasz egyre többet ér. <b style="color:var(--text)">Az első rossz válasznál vége</b> — de amit addig összeszedtél, megmarad.</p>
-      <p class="hint">⚠️ Csak <b style="color:var(--text)">egyszer</b> játszhatod!</p>${stepsHtml(-1)}
+      <p class="hint">Ha elbuksz, újrapróbálhatod — de másodszorra már csak <b style="color:var(--text)">fele</b>, harmadszorra <b style="color:var(--text)">negyed</b> pontért. Mindig a legjobb eredményed számít.</p>${stepsHtml(-1)}
       <div class="actions"><button class="btn" id="go">Indulás! 🪜</button></div></div>`;
     document.getElementById("go").onclick = () => { S.stage = "play"; saveL(); render(); scrollTo(0, 0); };
     return;
   }
-  const q = Q[S.i], got = LADDER_PTS.slice(0, S.i).reduce((a, b) => a + b, 0);
+  const q = Q[S.i], sumTo = n => LADDER_PTS.slice(0, n).reduce((a, _, i) => a + val(i), 0), got = sumTo(S.i);
   $app.innerHTML = H + `<div class="prog">${Q.map((_, i) => `<i class="${i < S.i ? "on" : i === S.i ? "cur" : ""}"></i>`).join("")}</div>
-    <div class="hint" style="display:flex;justify-content:space-between"><span>${S.i + 1}. lépcső · +${LADDER_PTS[S.i]} pont</span><span>eddig: <b style="color:var(--gold)">${got}</b></span></div>
+    <div class="hint" style="display:flex;justify-content:space-between"><span>${S.i + 1}. lépcső · +${val(S.i)} pont${mult < 1 ? ` (${Math.round(mult * 100)}%)` : ""}</span><span>eddig: <b style="color:var(--gold)">${got}</b></span></div>
     <div class="card" style="margin-top:8px"><div class="q" style="margin-top:0">${esc(q.q)}</div>${q.o.map((o, i) => `<button class="opt" data-i="${i}">${"ABCD"[i]}. ${esc(o)}</button>`).join("")}<div id="fb" style="margin-top:12px;font-weight:800;min-height:24px"></div></div>`;
   let lock = false;
   document.querySelectorAll(".opt").forEach(b => b.onclick = async () => {
     if (lock) return; lock = true; const i = +b.dataset.i, ok = i === q.c;
     b.classList.add(ok ? "good" : "bad"); if (!ok) document.querySelector(`.opt[data-i="${q.c}"]`).classList.add("good");
-    document.getElementById("fb").innerHTML = (ok ? `<span style="color:var(--green)">✅ Jó! +${LADDER_PTS[S.i]}</span>` : `<span style="color:#ff9c9c">❌ Sajnos nem — itt a vége.</span>`) + `<div class="hint" style="font-weight:600">${esc(q.a)}</div>`;
+    document.getElementById("fb").innerHTML = (ok ? `<span style="color:var(--green)">✅ Jó! +${val(S.i)}</span>` : `<span style="color:#ff9c9c">❌ Sajnos nem — itt a vége.</span>`) + `<div class="hint" style="font-weight:600">${esc(q.a)}</div>`;
     const reached = ok ? S.i + 1 : S.i;
-    if (!ok || reached === Q.length) { await saveFinal("mg_lepcso", LADDER_PTS.slice(0, reached).reduce((a, c) => a + c, 0), { reached }); delete L.lepcso; saveL(); if (ok) try { confetti(120); } catch (e) {} setTimeout(render, 2600); }
+    if (!ok || reached === Q.length) { const np = sumTo(reached), better = !fin || np > fin.points; await saveFinal("mg_lepcso", better ? np : fin.points, { reached: better ? reached : (d0.reached || 0), plays: plays + 1 }); delete L.lepcso; saveL(); if (ok) try { confetti(120); } catch (e) {} setTimeout(render, 2600); }
     else { S.i = reached; saveL(); setTimeout(() => { render(); scrollTo(0, 0); }, 1700); }
   });
 }
@@ -267,16 +272,13 @@ function pgPong() {
 const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 function deck(key, list) { const D = L[key] = L[key] || { order: [], i: 0 }; if (D.order.length !== list.length) { D.order = shuffle(list.map((_, i) => i)); D.i = 0; } return D; }
 function pgBarat() {
-  const D = deck("barat", BARAT), others = players.filter(p => p.id !== me.id);
-  if (!D.who || !others.some(p => p.id === D.who)) D.who = others.length ? others[Math.floor(Math.random() * others.length)].id : null;
-  const q = BARAT[D.order[D.i % D.order.length]], who = D.who ? pname(D.who) : "a kollégád"; saveL();
-  $app.innerHTML = head("🤝 Tudod-e…?") + `<p class="hint">Csak te látod. Ha nem tudod a választ: keresd meg, és kérdezd meg tőle! Nincs pont, nincs tét — csak beszélgetés.</p>
-    <div class="card cardq pop"><div class="hint">Tudod-e róla, hogy…</div><div class="who">${esc(who)}</div><div class="txt">${esc(q)}</div></div>
-    <div class="actions"><button class="btn" id="nx">Következő kérdés →</button><button class="btn ghost" id="ow">🎲 Másik kolléga, ugyanez a kérdés</button></div>
+  const D = deck("barat", BARAT), q = BARAT[D.order[D.i % D.order.length]]; saveL();
+  $app.innerHTML = head("🤝 Tudod-e…?") + `<p class="hint">Csak te látod. Nézz körül: kiről nem tudod a választ? Menj oda, és kérdezd meg tőle! Nincs pont, nincs tét — csak beszélgetés.</p>
+    <div class="card cardq pop"><div class="who" style="font-size:32px">Tudod-e a kollégádról, hogy…</div><div class="txt">${esc(q)}</div></div>
+    <div class="actions two"><button class="btn ghost" id="pv">← Előző</button><button class="btn" id="nx">Következő →</button></div>
     <p class="hint" style="text-align:center;margin-top:10px">${(D.i % D.order.length) + 1} / ${BARAT.length}</p>`;
-  const pick = () => { const o = others.filter(p => p.id !== D.who); D.who = (o.length ? o : others)[Math.floor(Math.random() * (o.length || others.length))]?.id || null; };
-  document.getElementById("nx").onclick = () => { D.i++; pick(); saveL(); pgBarat(); };
-  document.getElementById("ow").onclick = () => { pick(); saveL(); pgBarat(); };
+  document.getElementById("nx").onclick = () => { D.i++; saveL(); pgBarat(); };
+  document.getElementById("pv").onclick = () => { D.i = (D.i - 1 + D.order.length) % D.order.length; saveL(); pgBarat(); };
 }
 function pgMunka() {
   const D = deck("munka", MUNKA), q = MUNKA[D.order[D.i % D.order.length]]; saveL();
