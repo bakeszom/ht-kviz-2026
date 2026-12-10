@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>H&T Kvíz 2026 — Játékmester</title>
-<link rel="stylesheet" href="style.css?v=14">
+<link rel="stylesheet" href="style.css?v=15">
 <style>
   #app { max-width: 1100px; margin: 0 auto; padding: 20px 16px 60px; position: relative; z-index: 1; }
   h1 { font-size: 40px; margin: 0; } h2 { font-size: 22px; margin: 0 0 12px; }
@@ -25,9 +25,9 @@
 <body>
 <div id="app"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="questions.js?v=14"></script>
-<script src="common.js?v=14"></script>
-<script src="stats-data.js?v=14"></script>
+<script src="questions.js?v=15"></script>
+<script src="common.js?v=15"></script>
+<script src="stats-data.js?v=15"></script>
 <script>
 const $app = document.getElementById("app");
 let game = null, players = [], answers = [], timer = null;
@@ -146,7 +146,7 @@ function draw() {
         <td class="num">${p.streak ? "🔥" + p.streak : "–"}</td>
         <td>${p.finished_at ? `<span class="ok">🏁</span>` : "–"}</td>
         <td style="white-space:nowrap"><button class="btn ghost" onclick="extra('${p.id}',30000)">+30 mp</button>
-          <button class="btn ghost" onclick="rename('${p.id}')">✏️</button>
+          <span class="pill" title="visszalépő kód" style="margin-right:6px">🔑 ${playerCode(p.id)}</span><button class="btn ghost" onclick="rename('${p.id}')">✏️</button>
           ${game.phase === "ready" && p.ready ? `<button class="btn ghost" onclick="unready('${p.id}')">kész ✖</button>` : ""}
           <button class="btn ghost" onclick="kick('${p.id}')">${p.kicked ? "↩" : "🚪"}</button></td></tr>`).join("")}
     </table></div>

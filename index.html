@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#070b18">
 <title>H&T Karácsonyi Kvíz 2026</title>
-<link rel="stylesheet" href="style.css?v=14">
+<link rel="stylesheet" href="style.css?v=15">
 <style>
   body { overscroll-behavior: none; }
   #app { position: relative; z-index: 1; min-height: 100dvh; max-width: 560px; margin: 0 auto; padding: max(16px, env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; }
@@ -91,9 +91,9 @@
 <div id="app"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>if(!window.supabase){document.body.insertAdjacentHTML("beforeend","<p style=\"position:relative;z-index:9;padding:30px;text-align:center\">⚠️ Nem töltődött be a kapcsolat-könyvtár. Frissítsd az oldalt, vagy kapcsold ki a reklámblokkolót.</p>")}</script>
-<script src="products.js?v=14"></script>
-<script src="questions.js?v=14"></script>
-<script src="common.js?v=14"></script>
+<script src="products.js?v=15"></script>
+<script src="questions.js?v=15"></script>
+<script src="common.js?v=15"></script>
 <script>
 snow(document.getElementById("snow"), 35);
 const $app = document.getElementById("app");
@@ -102,6 +102,18 @@ let me = null, game = null, players = [], st = null, screen = "", lastExtra = nu
 
 function stKey() { return "htkviz26_st_" + me.id; }
 function saveSt() { localStorage.setItem(stKey(), JSON.stringify(st)); }
+// Ha másik böngszőből/telefonról lép vissza valaki: a szerveren lévő válaszaiból építjük újra az állapotát
+async function restoreSt() {
+  let has = false; try { has = !!localStorage.getItem(stKey()); } catch (e) {}
+  loadSt(); if (has) return;
+  try {
+    const mine = (await loadAnswers()).filter(a => a.player_id === me.id);
+    mine.forEach(a => { const s = st.q[a.q_id]; if (!s) return; s.done = true; s.bonusDone = true; s.remaining = 0; s.status = a.status; s.points = a.kind === "tipp" ? 0 : (a.points || 0); s.doubled = !!a.doubled; s.usedOptions = !!a.used_options; if (a.first_typed) st.firstCount++; });
+    st.streak = me.streak || 0; st.streakBonus = me.streak_bonus || 0; st.doubleUsed = !!me.double_used; st.finished = !!me.finished_at;
+    const i = ORDER.findIndex(id => !st.q[id].done); st.idx = i < 0 ? 0 : i; if (i < 0 && mine.length) st.finished = true;
+    saveSt();
+  } catch (e) { console.warn(e); }
+}
 function loadSt() {
   try { st = JSON.parse(localStorage.getItem(stKey())); } catch (e) { st = null; }
   if (!st) st = { idx: 0, skipped: [], q: {}, streak: 0, bestStreak: 0, streakBonus: 0, doubleUsed: false, score: 0, firstCount: 0, finished: false };
@@ -114,7 +126,7 @@ async function boot() {
   try { me = JSON.parse(localStorage.getItem(LS_ME)); } catch (e) { me = null; }
   if (me) {
     const { data } = await sb.from("kviz_players").select("*").eq("id", me.id).maybeSingle();
-    if (!data) { localStorage.removeItem(LS_ME); me = null; } else { me = data; loadSt(); lastExtra = Number(me.extra_ms || 0); }
+    if (!data) { localStorage.removeItem(LS_ME); me = null; } else { me = data; await restoreSt(); lastExtra = Number(me.extra_ms || 0); }
   }
   await poll();
   setInterval(poll, CFG.POLL_MS);
@@ -179,14 +191,28 @@ function renderJoin() {
     <div class="card">
       <label class="f" for="nm">Hogy hívnak?</label>
       <input id="nm" maxlength="30" autocomplete="off" placeholder="pl. Dani">
+      <div id="cdw" style="display:none"><label class="f" for="cd">A visszalépő kódod (4 számjegy)</label>
+        <input id="cd" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="pl. 4821"></div>
       <div class="actions"><button class="btn" id="go">Belépek 🎅</button></div>
       <div class="feedback bad" id="err"></div>
+      <a id="bk" class="hint" style="display:block;margin-top:12px;text-decoration:underline;cursor:pointer">↩️ Már játszottam, csak kiléptem — visszalépek a kódommal</a>
     </div></div>`;
+  const cdw = document.getElementById("cdw"), cd = document.getElementById("cd");
+  document.getElementById("bk").onclick = () => { cdw.style.display = ""; (nm.value.trim() ? cd : nm).focus(); };
+  cd.onkeydown = e => { if (e.key === "Enter") go(); };
   const nm = document.getElementById("nm"); nm.focus();
   const go = async () => {
     const name = nm.value.trim().replace(/\s+/g, " ");
     if (!name) { document.getElementById("err").textContent = "Írd be a neved!"; return; }
-    if (players.some(p => p.name.toLowerCase() === name.toLowerCase())) { document.getElementById("err").textContent = "Ez a név már foglalt — írj mellé valamit!"; return; }
+    const err = t => { document.getElementById("err").textContent = t; };
+    const code = cd.value.replace(/\D/g, "");
+    const ex = (await loadPlayers()).filter(p => !p.kicked).find(p => norm(p.name) === norm(name));
+    if (ex) {                                             // visszalépés: név + kód
+      if (!code) { cdw.style.display = ""; cd.focus(); return err("Ilyen nevű játékos már van. Ha te vagy az, írd be a 4 jegyű kódodat! (Ha nem, válassz másik nevet.)"); }
+      if (code !== playerCode(ex.id)) return err("❌ Nem jó a kód ehhez a névhez. (A játékmester meg tudja nézni.)");
+      me = ex; localStorage.setItem(LS_ME, JSON.stringify({ id: me.id })); await restoreSt(); lastExtra = Number(me.extra_ms || 0); screen = ""; await poll(); return;
+    }
+    if (code) return err("Nincs ilyen nevű játékos. Pontosan úgy írd a neved, ahogy az elején!");
     document.getElementById("go").disabled = true;
     const { data, error } = await sb.from("kviz_players").insert({ name }).select().single();
     if (error) { document.getElementById("err").textContent = "Hiba: " + (error.message || error.code || "ismeretlen") + " — próbáld újra."; document.getElementById("go").disabled = false; return; }
@@ -239,6 +265,8 @@ function renderLobby() {
   $app.innerHTML = `<div class="center fadein" style="justify-content:flex-start;gap:14px">
     <div class="logo display" style="font-size:40px">Szia, <span class="gold">${esc(me.name)}</span>!</div>
     <div class="hint">Várjuk, hogy mindenki megérkezzen. A játékmester indítja a kvízt.</div>
+    <div class="card" style="padding:12px 14px;border-color:rgba(245,197,66,.5)"><div class="hint" style="color:var(--text)">🔑 A visszalépő kódod: <b class="display gold" style="font-size:30px;letter-spacing:.08em;vertical-align:-3px">${playerCode(me.id)}</b></div>
+      <div class="hint" style="font-size:13.5px">Jegyezd meg! Ha véletlenül kilépnél, a <b>neveddel + ezzel a kóddal</b> bármikor vissza tudsz jönni (a kivetítőn lévő QR-kód ide hoz).</div></div>
     <div class="names" id="names"></div>
     <div id="bets">${betsForm()}</div>
     ${rulesCard()}
@@ -664,7 +692,9 @@ async function renderMyResults() {
       <a class="btn" href="stats.html?from=kviz" style="width:100%;margin-top:10px;text-decoration:none;font-size:20px">📊 Statisztikák — 2026 számokban</a>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px">
         <a class="btn ghost" onclick="document.getElementById('eredmeny').scrollIntoView({behavior:'smooth'})" style="text-decoration:none;font-size:15px;padding:12px">🏆 Eredményeim</a>
-        <button class="btn ghost" disabled style="font-size:15px;padding:12px">🍻 Buli-pontok (hamarosan)</button></div></div>
+        <a class="btn ghost" href="buli.html#rang" style="text-decoration:none;font-size:15px;padding:12px">🍻 Buli-ranglista</a></div>
+      <a class="btn green" href="buli.html" style="width:100%;margin-top:10px;text-decoration:none;font-size:19px">🎮 Játékok, sörpong, kérdések →</a>
+      <div class="hint" style="margin-top:10px">🔑 Visszalépő kódod: <b style="color:var(--gold)">${playerCode(me.id)}</b></div></div>
     <div class="card" id="eredmeny" style="text-align:center"><div class="muted">A végeredményed</div>
       <div class="display gold" style="font-size:56px">${r ? r.rank + ". hely" : "–"}</div>
       <div class="display num" style="font-size:34px">${r ? fmt(r.total) : 0} pont</div>

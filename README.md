@@ -25,3 +25,10 @@ Lásd `common.js` → `RULES`. Tudás: beírva 100 / 60 (+ max 30 gyorsasági b�
 - Az adat (`stats-data.js`) **titkosítva** van a nyilvános repóban (AES-GCM, jelszóból). A jelszó nincs a kódban.
 - Feloldás: admin → **🔓 Statisztikák feloldása** → jelszó beírása. Ezután a játékosoknál automatikusan megnyílik. **🔒 Lezárás** törli a kulcsot.
 - Közvetlenül is megnyitható: `stats.html` (jelszót kér, ha nincs feloldva).
+
+## 🍻 Buli-rész (`buli.html`) — a kvíz után nyílik
+- **Visszalépés:** minden játékos kap egy 4 jegyű kódot (a lobbyban látja, az adminban is ott van 🔑). A kivetítőn lévő QR → név + kód → ugyanott folytatja, másik telefonról is.
+- **Minijátékok** (`mini-data.js`, titkosítva — a statisztika-feloldás nyitja): Kvízlépcső (10 kérdés, egyszer játszható), 3 tippjáték (5/10/15 kérdés, 3 próba, „elfogadom / újrakezdem”).
+- **Sörpong:** meccsrögzítés, a győztesek fejenként +100 buli-pont (`PONG_PTS` a `common.js`-ben).
+- **Kérdéskártyák:** `buli-cards.js` — szabadon átírható szöveg („Tudod-e a kollégádról…?”, „Beszéljük meg!”).
+- **Buli-ranglista:** kvíz + minijátékok + sörpong; a kivetítő végeredmény-képernyőjén is átkapcsolható.

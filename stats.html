@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>H&T 2026 számokban 📊</title>
-<link rel="stylesheet" href="style.css?v=14">
+<link rel="stylesheet" href="style.css?v=15">
 <style>
   body { min-height: 100%; }
   .wrap { max-width: 1180px; margin: 0 auto; padding: 0 14px 80px; position: relative; z-index: 1; }
@@ -123,8 +123,8 @@
 <div class="wrap" id="app"><div class="lock"><div class="display gold" style="font-size:44px">📊 Betöltés…</div></div></div>
 <div id="tip"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="common.js?v=14"></script>
-<script src="stats-data.js?v=14"></script>
+<script src="common.js?v=15"></script>
+<script src="stats-data.js?v=15"></script>
 <script>
 // ================= alap =================
 const $app = document.getElementById("app"), $tip = document.getElementById("tip");
@@ -196,7 +196,7 @@ function render() {
   const s = subs ? (subs.some(x => x[0] === sub) ? sub : subs[0][0]) : null;
   const fromQuiz = new URLSearchParams(location.search).get("from") === "kviz";
   charts.length = 0;
-  $app.innerHTML = `<header class="top">${fromQuiz ? `<a class="back" href="index.html">← Kvíz</a>` : ""}
+  $app.innerHTML = `<header class="top">${fromQuiz ? `<a class="back" href="index.html">← Kvíz</a>` : new URLSearchParams(location.search).get("from") === "buli" ? `<a class="back" href="buli.html">← Buli</a>` : ""}
       <div><h1 class="display">H&T 2026 <span class="gold">számokban</span></h1><div class="sub">${D.meta.idoszak} · összevetés: ugyanez az időszak 2025-ben</div></div></header>
     <nav class="tabs">${TABS.map(t => `<a href="#${t[0]}" class="${t[0] === tab ? "on" : ""}">${t[1]}</a>`).join("")}</nav>
     ${subs ? `<div class="chips">${subs.map(x => `<a href="#${tab}/${x[0]}" class="${x[0] === s ? "on" : ""}">${x[1]}</a>`).join("")}</div>` : ""}

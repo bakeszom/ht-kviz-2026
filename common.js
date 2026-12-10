@@ -164,8 +164,10 @@ window.roundOf = q => ROUNDS.find(r => r.id === q.round);
 
 window.loadGame = async () => (await sb.from("kviz_game").select("*").eq("id", 1).single()).data;
 window.loadPlayers = async () => (await sb.from("kviz_players").select("*").order("joined_at")).data || [];
-window.loadAnswers = async () => (await sb.from("kviz_answers").select("*")).data || [];
-window.loadEvents = async (n = 12) => (await sb.from("kviz_events").select("*").order("id", { ascending: false }).limit(n)).data || [];
+window.loadAllAnswers = async () => (await sb.from("kviz_answers").select("*")).data || [];
+window.loadAnswers = async () => (await loadAllAnswers()).filter(a => a.kind !== "mini");   // csak a kvíz válaszai
+const HIDDEN_KINDS = ["statskey", "pong"];
+window.loadEvents = async (n = 12) => ((await sb.from("kviz_events").select("*").order("id", { ascending: false }).limit(n + 40)).data || []).filter(e => !HIDDEN_KINDS.includes(e.kind)).slice(0, n);
 window.pushEvent = async (text, kind) => { try { await sb.from("kviz_events").insert({ text, kind }); } catch (e) {} };
 
 // Játékidő a közös órán (szünetekkel)
@@ -243,4 +245,40 @@ window.maxPoints = function () {
   });
   RULES.streak.forEach(x => { if (tud >= x.at) m += x.bonus; });
   return m + best + RULES.betWinner + RULES.betLast + RULES.betScore;
+};
+
+// ---------- visszalépő kód: a játékos azonosítójából számolt 4 számjegy (nem kell külön tárolni) ----------
+window.playerCode = id => String((parseInt(String(id).replace(/-/g, "").slice(0, 8), 16) % 9000) + 1000);
+
+// ---------- titkosított adat (statisztika, minijátékok) ----------
+const _b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+window.decryptBlob = async function (E, pw) {
+  const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveKey"]);
+  const key = await crypto.subtle.deriveKey({ name: "PBKDF2", salt: _b64(E.s), iterations: 150000, hash: "SHA-256" }, base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+  const gz = await crypto.subtle.decrypt({ name: "AES-GCM", iv: _b64(E.i) }, key, _b64(E.d));
+  return JSON.parse(await new Response(new Blob([gz]).stream().pipeThrough(new DecompressionStream("gzip"))).text());
+};
+// a kulcs: amit a játékmester feloldott (vagy ami már megvan a telefonon)
+window.sharedKey = async function () {
+  try { const r = await sb.from("kviz_events").select("text").eq("kind", "statskey").order("id", { ascending: false }).limit(1); const k = r.data && r.data[0] && r.data[0].text; if (k) { try { localStorage.setItem("ht_stats_pw", k); } catch (e) {} return k; } } catch (e) {}
+  try { return localStorage.getItem("ht_stats_pw"); } catch (e) { return null; }
+};
+
+// ---------- buli-pontok ----------
+window.PONG_PTS = 100;                       // egy megnyert sörpong-meccs ennyi buli-pontot ér fejenként
+window.LADDER_PTS = [10, 20, 30, 40, 50, 60, 70, 80, 100, 140];
+window.MINI_TIPP_MAX = 50;                   // tippjáték: kérdésenként legfeljebb ennyi
+window.miniTippPts = (v, correct) => { if (v == null || isNaN(v) || !correct) return 0; const e = Math.abs(v - correct) / Math.abs(correct); return Math.max(0, Math.round(MINI_TIPP_MAX * (1 - e / 0.5))); };
+window.loadMini = async () => (await loadAllAnswers()).filter(a => a.kind === "mini");
+window.loadPong = async () => ((await sb.from("kviz_events").select("*").eq("kind", "pong").order("id", { ascending: false }).limit(300)).data || []).map(e => { try { return { id: e.id, at: e.created_at, ...JSON.parse(e.text) }; } catch (x) { return null; } }).filter(Boolean);
+window.buliBoard = function (players, allAnswers, pong) {
+  const res = computeResults(players, allAnswers.filter(a => a.kind !== "mini"));
+  const rows = res.rows.map(r => ({ id: r.p.id, name: r.p.name, quiz: r.total, quizRank: r.rank, mini: 0, games: {}, pongW: 0, pongL: 0 }));
+  const by = Object.fromEntries(rows.map(r => [r.id, r]));
+  allAnswers.filter(a => a.kind === "mini" && a.status === "final").forEach(a => { const r = by[a.player_id]; if (r) { r.mini += a.points || 0; r.games[a.q_id] = a.points || 0; } });
+  pong.forEach(m => { (m.w === "a" ? m.a : m.b).forEach(id => by[id] && by[id].pongW++); (m.w === "a" ? m.b : m.a).forEach(id => by[id] && by[id].pongL++); });
+  rows.forEach(r => { r.pong = r.pongW * PONG_PTS; r.total = r.quiz + r.mini + r.pong; });
+  rows.sort((a, b) => b.total - a.total);
+  rows.forEach((r, i) => r.rank = i && rows[i - 1].total === r.total ? rows[i - 1].rank : i + 1);
+  return rows;
 };
