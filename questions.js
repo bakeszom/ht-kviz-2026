@@ -44,7 +44,7 @@ window.QUESTIONS = [
     reject: ["750", "spray", "citrus", "fuga", "toilet", "zero", "wc", "1 l", "1l"],
     options: ["Ooops! mini Jumbo WC-papír", "Domestos 5L Pine", "Pizzadoboz 30×30", "Ooops! V hajtogatott kéztörlő", "Columbus Move súroló-szárító", "Kalcium-klorid jégoldó 25 kg"], correct: 1 },
   { id: "q4", round: 1, type: "tudas", numeric: true,
-    q: "Hány CSOMAG Zewa 5 rétegű toalettpapír (Just 1, 6 tekercses) fér egy raklapra?",
+    q: "Hány CSOMAG Zewa 5 rétegű toalettpapír (Just 1, 6 tekercses) van egy raklapon, ahogy a beszállító hozza? (Pontos szám!)",
     img: IMG + "7322541189314-1717027641007.jpg",
     answer: "168 csomag (24 karton × 7 csomag)",
     accept: ["168"],
